@@ -1,9 +1,11 @@
 import { newSpecPage } from "@stencil/core/testing";
+import { LuckAnimatedNumber } from "../components/luck-animated-number/luck-animated-number";
 import { LuckBadge } from "../components/luck-badge/luck-badge";
 import { LuckButton } from "../components/luck-button/luck-button";
 import { LuckCard } from "../components/luck-card/luck-card";
 import { LuckCheckbox } from "../components/luck-checkbox/luck-checkbox";
 import { LuckDialog } from "../components/luck-dialog/luck-dialog";
+import { LuckEmptyState } from "../components/luck-empty-state/luck-empty-state";
 import { LuckIcon } from "../components/luck-icon/luck-icon";
 import { LuckLogo } from "../components/luck-logo/luck-logo";
 import { LuckMenu } from "../components/luck-menu/luck-menu";
@@ -13,6 +15,7 @@ import { LuckMeter } from "../components/luck-meter/luck-meter";
 import { LuckNavRail } from "../components/luck-nav-rail/luck-nav-rail";
 import { LuckSelect } from "../components/luck-select/luck-select";
 import { LuckSeparator } from "../components/luck-separator/luck-separator";
+import { LuckSkeleton } from "../components/luck-skeleton/luck-skeleton";
 import { LuckStat } from "../components/luck-stat/luck-stat";
 import { LuckTab } from "../components/luck-tab/luck-tab";
 import { LuckTabs } from "../components/luck-tabs/luck-tabs";
@@ -325,6 +328,69 @@ describe("luck-message", () => {
     });
     expect(page.root!.shadowRoot!.querySelector('[role="group"]')!.hasAttribute("hidden")).toBe(true);
     expect(page.root!.shadowRoot!.querySelector(".sr-only")).toBeNull();
+  });
+});
+
+describe("luck-skeleton", () => {
+  it("é decorativo e repassa as medidas", async () => {
+    const page = await newSpecPage({
+      components: [LuckSkeleton],
+      html: `<luck-skeleton shape="circle" width="48px"></luck-skeleton>`,
+    });
+    expect(page.root!.getAttribute("aria-hidden")).toBe("true");
+    expect(page.root!.getAttribute("shape")).toBe("circle");
+    expect(page.root!.getAttribute("style")).toContain("--_w: 48px");
+  });
+});
+
+describe("luck-empty-state", () => {
+  it("mostra título, descrição e ícone", async () => {
+    const page = await newSpecPage({
+      components: [LuckEmptyState],
+      html: `<luck-empty-state heading="Nada por aqui" description="Crie o primeiro lançamento." icon="inbox"></luck-empty-state>`,
+    });
+    const root = page.root!.shadowRoot!;
+    expect(root.querySelector(".heading")!.textContent).toBe("Nada por aqui");
+    expect(root.querySelector(".description")!.textContent).toBe("Crie o primeiro lançamento.");
+    expect(root.querySelector("luck-icon")!.getAttribute("name")).toBe("inbox");
+  });
+
+  it("sem ícone nem descrição, só o título", async () => {
+    const page = await newSpecPage({
+      components: [LuckEmptyState],
+      html: `<luck-empty-state heading="Vazio"></luck-empty-state>`,
+    });
+    const root = page.root!.shadowRoot!;
+    expect(root.querySelector("luck-icon")).toBeNull();
+    expect(root.querySelector(".description")).toBeNull();
+  });
+
+  it("renderiza o título como cabeçalho no nível pedido", async () => {
+    const page = await newSpecPage({
+      components: [LuckEmptyState],
+      html: `<luck-empty-state heading="Vazio" heading-level="2"></luck-empty-state>`,
+    });
+    expect(page.root!.shadowRoot!.querySelector("h2.heading")!.textContent).toBe("Vazio");
+  });
+});
+
+describe("luck-animated-number", () => {
+  it("formata moeda e entrega o valor final ao leitor de tela", async () => {
+    const page = await newSpecPage({
+      components: [LuckAnimatedNumber],
+      html: `<luck-animated-number value="1234.5" format="currency" animate-first="false"></luck-animated-number>`,
+    });
+    const root = page.root!.shadowRoot!;
+    expect(root.querySelector(".sr")!.textContent).toMatch(/R\$\s?1\.234,50/);
+    expect(root.querySelector(".value")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("formata porcentagem a partir de fração", async () => {
+    const page = await newSpecPage({
+      components: [LuckAnimatedNumber],
+      html: `<luck-animated-number value="0.25" format="percent" animate-first="false"></luck-animated-number>`,
+    });
+    expect(page.root!.shadowRoot!.querySelector(".sr")!.textContent).toMatch(/25\s?%/);
   });
 });
 

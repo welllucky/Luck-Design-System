@@ -33,6 +33,7 @@
 
  - [luck-badge](../luck-badge)
  - [luck-button](../luck-button)
+ - [luck-empty-state](../luck-empty-state)
  - [luck-icon-button](../luck-icon-button)
  - [luck-input](../luck-input)
  - [luck-menu-item](../luck-menu-item)
@@ -50,6 +51,7 @@
 graph TD;
   luck-badge --> luck-icon
   luck-button --> luck-icon
+  luck-empty-state --> luck-icon
   luck-icon-button --> luck-icon
   luck-input --> luck-icon
   luck-menu-item --> luck-icon

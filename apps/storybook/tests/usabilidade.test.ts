@@ -109,6 +109,17 @@ grupo("teclado", () => {
     await userEvent.tab();
     expect(activeHost()).toBe(root.querySelector('luck-tab[value="c"]'));
   });
+  it("estado vazio: só a ação entra no Tab; skeleton e número animado ficam fora do fluxo", async () => {
+    const root = await mount(`
+      <luck-skeleton width="120px"></luck-skeleton>
+      <luck-animated-number value="10" duration="0"></luck-animated-number>
+      <luck-empty-state heading="Nada por aqui"><luck-button slot="action" size="sm">Criar</luck-button></luck-empty-state>`);
+    await userEvent.tab();
+    expect(activeHost()).toBe(root.querySelector("luck-button"));
+    await userEvent.tab();
+    expect(activeHost()).not.toBe(root.querySelector("luck-skeleton"));
+    expect(activeHost()).not.toBe(root.querySelector("luck-animated-number"));
+  });
   it("menu: Enter abre, setas navegam em círculo, Esc fecha e devolve o foco ao gatilho", async () => {
     const root = await mount(`
       <luck-menu label="Ações">
@@ -345,6 +356,9 @@ grupo("contraste e semântica (axe)", () => {
     <luck-button variant="secondary">Secundário</luck-button>
     <luck-button variant="ghost">Fantasma</luck-button>
     <luck-icon-button icon="github" label="GitHub"></luck-icon-button>
+    <luck-skeleton width="120px"></luck-skeleton>
+    <luck-empty-state heading="Nada por aqui" description="Crie o primeiro item." icon="inbox"><luck-button slot="action" size="sm">Criar</luck-button></luck-empty-state>
+    <luck-animated-number value="1234.5" format="currency" duration="0"></luck-animated-number>
     <luck-separator></luck-separator>
     <luck-menu open label="Ações"><luck-button slot="trigger">Conta</luck-button><luck-menu-item value="a" icon="user">Perfil</luck-menu-item><luck-menu-item value="b" tone="danger">Sair</luck-menu-item></luck-menu>
     <luck-badge tone="accent" dot>Disponível</luck-badge>
