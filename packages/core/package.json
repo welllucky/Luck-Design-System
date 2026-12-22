@@ -93,5 +93,17 @@
     "jest": "29.7.0",
     "jest-cli": "29.7.0",
     "typescript": "~6.0.3"
+  },
+  "nx": {
+    "targets": {
+      "nx-release-publish": {
+        "executor": "nx:run-commands",
+        "dependsOn": [],
+        "options": {
+          "command": "node ../../scripts/publish-if-new.mjs",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
   }
 }
