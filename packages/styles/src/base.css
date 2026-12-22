@@ -132,6 +132,14 @@ a:hover {
   width: min(100% - 32px, var(--container-read));
 }
 
+/* Rolagem com barra fina e discreta (substitui o ScrollArea de bibliotecas de componentes) */
+.luck-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong, var(--border)) transparent;
+  overscroll-behavior: contain;
+}
+
 /* Ponto de status que "respira" */
 .luck-dot {
   position: relative;

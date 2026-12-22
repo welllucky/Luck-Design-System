@@ -1,0 +1,43 @@
+@import "../../styles/shared.css";
+@import "../../styles/keyframes.css";
+
+:host {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-sans);
+}
+
+.panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  padding: var(--space-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised), var(--shadow-float);
+  transform-origin: top left;
+  animation: luck-menu-in var(--d-base) var(--ease-spring) both;
+}
+
+:host([align="end"]) .panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform-origin: top right;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes luck-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
