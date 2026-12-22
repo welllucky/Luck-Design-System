@@ -229,3 +229,80 @@ export const Message: Story = {
     });
   },
 };
+
+export const Skeleton: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Ocupa o lugar do conteúdo com as **medidas finais**, sem salto de layout. É decorativo (`aria-hidden`): marque a região com `aria-busy` enquanto carrega.",
+      },
+    },
+  },
+  render: () => html`
+    <div class="sb-row" aria-busy="true" style="align-items:center;gap:16px">
+      <luck-skeleton shape="circle" width="48px"></luck-skeleton>
+      <div style="display:grid;gap:8px;width:240px">
+        <luck-skeleton width="60%"></luck-skeleton>
+        <luck-skeleton></luck-skeleton>
+      </div>
+      <luck-skeleton shape="block" width="160px" height="72px"></luck-skeleton>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const [avatar, linha, , bloco] = await readyAll<HTMLLuckSkeletonElement>(canvasElement, "luck-skeleton");
+    await expect(avatar).toHaveAttribute("aria-hidden", "true");
+    await expect(avatar).toHaveAttribute("shape", "circle");
+    await expect(linha).toHaveAttribute("shape", "line");
+    await expect(bloco).toHaveAttribute("shape", "block");
+  },
+};
+
+export const EmptyState: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Explica o vazio e oferece o próximo passo. A ação entra no slot `action`.",
+      },
+    },
+  },
+  render: () => html`
+    <luck-empty-state
+      heading="Nenhum lançamento neste período"
+      description="Conecte um banco ou adicione um lançamento manual para ver o extrato."
+      icon="inbox"
+    >
+      <luck-button slot="action" size="sm">Adicionar lançamento</luck-button>
+    </luck-empty-state>
+  `,
+  play: async ({ canvasElement }) => {
+    const [vazio] = await readyAll<HTMLLuckEmptyStateElement>(canvasElement, "luck-empty-state");
+    await expect(part(vazio, ".heading")).toHaveTextContent("Nenhum lançamento neste período");
+    await expect(part<HTMLLuckIconElement>(vazio, "luck-icon").name).toBe("inbox");
+    await expect(canvasElement.querySelector("luck-button[slot=action]")).toBeInTheDocument();
+  },
+};
+
+export const AnimatedNumber: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Número que anima até o valor novo. Leitores de tela recebem só o valor final; com movimento reduzido, o valor aparece direto.",
+      },
+    },
+  },
+  render: () => html`
+    <div class="sb-row" style="font-size:28px;font-weight:700;gap:24px">
+      <luck-animated-number value="12345.67" format="currency" duration="0"></luck-animated-number>
+      <luck-animated-number value="0.42" format="percent" duration="0"></luck-animated-number>
+      <luck-animated-number value="1280" duration="0"></luck-animated-number>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const [moeda, pct, n] = await readyAll<HTMLLuckAnimatedNumberElement>(canvasElement, "luck-animated-number");
+    await expect(part(moeda, ".sr")).toHaveTextContent(/R\$\s?12\.345,67/);
+    await expect(part(pct, ".value")).toHaveTextContent(/42\s?%/);
+    await expect(part(n, ".sr")).toHaveTextContent("1.280");
+  },
+};

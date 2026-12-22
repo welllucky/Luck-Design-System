@@ -23,6 +23,49 @@ export { SocialLink } from "./components/luck-social-links/luck-social-links";
 export { TimelineItem } from "./components/luck-timeline/luck-timeline";
 export namespace Components {
     /**
+     * Número que sobe (ou desce) até o valor novo com desaceleração. Formata com `Intl.NumberFormat`.
+     * Leitores de tela recebem só o valor final; com movimento reduzido, o valor aparece sem animação.
+     * A primeira renderização anima a partir de `from`; use `animate-first="false"` para começar no valor.
+     */
+    interface LuckAnimatedNumber {
+        /**
+          * Anima na primeira renderização.
+          * @default true
+         */
+        "animateFirst": boolean;
+        /**
+          * @default "BRL"
+         */
+        "currency": string;
+        /**
+          * Duração em milissegundos.
+          * @default 800
+         */
+        "duration": number;
+        /**
+          * `currency` usa `currency`; `percent` espera fração (0,25 → 25 %).
+          * @default "decimal"
+         */
+        "format": "decimal" | "currency" | "percent";
+        /**
+          * Casas decimais. Padrão: as do formato (2 em moeda, 0 nos demais).
+         */
+        "fractionDigits"?: number;
+        /**
+          * Valor de partida da primeira animação.
+          * @default 0
+         */
+        "from": number;
+        /**
+          * @default "pt-BR"
+         */
+        "locale": string;
+        /**
+          * @default 0
+         */
+        "value": number;
+    }
+    /**
      * Avatar circular: foto ou iniciais, com ponto de disponibilidade opcional.
      */
     interface LuckAvatar {
@@ -234,6 +277,23 @@ export namespace Components {
           * @default 480
          */
         "width": number;
+    }
+    /**
+     * Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em vez de uma tela em branco.
+     */
+    interface LuckEmptyState {
+        /**
+          * Explicação de uma ou duas linhas.
+         */
+        "description"?: string;
+        /**
+          * Título curto: o que está vazio.
+         */
+        "heading": string;
+        /**
+          * Ícone Lucide no topo.
+         */
+        "icon"?: string;
     }
     /**
      * Ícone Lucide (traço 1.75, tamanho 16). O nome segue o kebab-case do Lucide: `arrow-up-right`.
@@ -661,6 +721,26 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Marcador de carregamento que ocupa o lugar do conteúdo para evitar salto de layout. É decorativo
+     * (`aria-hidden`): quem o usa marca a região com `aria-busy="true"` e avisa o fim do carregamento.
+     * Defina `width` e `height` com as medidas do conteúdo final.
+     */
+    interface LuckSkeleton {
+        /**
+          * Altura CSS. Padrão: `1em` na linha, `64px` no bloco e igual à largura no círculo.
+         */
+        "height"?: string;
+        /**
+          * `line` é uma linha de texto; `block` é uma superfície; `circle` é um avatar.
+          * @default "line"
+         */
+        "shape": "line" | "block" | "circle";
+        /**
+          * Largura CSS (ex.: `120px`, `60%`). Padrão: toda a largura.
+         */
+        "width"?: string;
+    }
+    /**
      * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
      */
     interface LuckSkillList {
@@ -950,6 +1030,17 @@ export interface LuckToastCustomEvent<T> extends CustomEvent<T> {
 }
 declare global {
     /**
+     * Número que sobe (ou desce) até o valor novo com desaceleração. Formata com `Intl.NumberFormat`.
+     * Leitores de tela recebem só o valor final; com movimento reduzido, o valor aparece sem animação.
+     * A primeira renderização anima a partir de `from`; use `animate-first="false"` para começar no valor.
+     */
+    interface HTMLLuckAnimatedNumberElement extends Components.LuckAnimatedNumber, HTMLStencilElement {
+    }
+    var HTMLLuckAnimatedNumberElement: {
+        prototype: HTMLLuckAnimatedNumberElement;
+        new (): HTMLLuckAnimatedNumberElement;
+    };
+    /**
      * Avatar circular: foto ou iniciais, com ponto de disponibilidade opcional.
      */
     interface HTMLLuckAvatarElement extends Components.LuckAvatar, HTMLStencilElement {
@@ -1040,6 +1131,15 @@ declare global {
     var HTMLLuckDialogElement: {
         prototype: HTMLLuckDialogElement;
         new (): HTMLLuckDialogElement;
+    };
+    /**
+     * Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em vez de uma tela em branco.
+     */
+    interface HTMLLuckEmptyStateElement extends Components.LuckEmptyState, HTMLStencilElement {
+    }
+    var HTMLLuckEmptyStateElement: {
+        prototype: HTMLLuckEmptyStateElement;
+        new (): HTMLLuckEmptyStateElement;
     };
     /**
      * Ícone Lucide (traço 1.75, tamanho 16). O nome segue o kebab-case do Lucide: `arrow-up-right`.
@@ -1262,6 +1362,17 @@ declare global {
         prototype: HTMLLuckSelectElement;
         new (): HTMLLuckSelectElement;
     };
+    /**
+     * Marcador de carregamento que ocupa o lugar do conteúdo para evitar salto de layout. É decorativo
+     * (`aria-hidden`): quem o usa marca a região com `aria-busy="true"` e avisa o fim do carregamento.
+     * Defina `width` e `height` com as medidas do conteúdo final.
+     */
+    interface HTMLLuckSkeletonElement extends Components.LuckSkeleton, HTMLStencilElement {
+    }
+    var HTMLLuckSkeletonElement: {
+        prototype: HTMLLuckSkeletonElement;
+        new (): HTMLLuckSkeletonElement;
+    };
     interface HTMLLuckSkillListElementEventMap {
         "luckToggle": { index: number };
     }
@@ -1436,12 +1547,14 @@ declare global {
         new (): HTMLLuckTooltipElement;
     };
     interface HTMLElementTagNameMap {
+        "luck-animated-number": HTMLLuckAnimatedNumberElement;
         "luck-avatar": HTMLLuckAvatarElement;
         "luck-badge": HTMLLuckBadgeElement;
         "luck-button": HTMLLuckButtonElement;
         "luck-card": HTMLLuckCardElement;
         "luck-checkbox": HTMLLuckCheckboxElement;
         "luck-dialog": HTMLLuckDialogElement;
+        "luck-empty-state": HTMLLuckEmptyStateElement;
         "luck-icon": HTMLLuckIconElement;
         "luck-icon-button": HTMLLuckIconButtonElement;
         "luck-input": HTMLLuckInputElement;
@@ -1454,6 +1567,7 @@ declare global {
         "luck-radio": HTMLLuckRadioElement;
         "luck-radio-group": HTMLLuckRadioGroupElement;
         "luck-select": HTMLLuckSelectElement;
+        "luck-skeleton": HTMLLuckSkeletonElement;
         "luck-skill-list": HTMLLuckSkillListElement;
         "luck-social-links": HTMLLuckSocialLinksElement;
         "luck-stat": HTMLLuckStatElement;
@@ -1470,6 +1584,49 @@ declare global {
 declare namespace LocalJSX {
     type OneOf<K extends string, PropT, AttrT = PropT> = { [P in K]: PropT } & { [P in `attr:${K}`]?: never } | { [P in `attr:${K}`]: AttrT } & { [P in K]?: never };
 
+    /**
+     * Número que sobe (ou desce) até o valor novo com desaceleração. Formata com `Intl.NumberFormat`.
+     * Leitores de tela recebem só o valor final; com movimento reduzido, o valor aparece sem animação.
+     * A primeira renderização anima a partir de `from`; use `animate-first="false"` para começar no valor.
+     */
+    interface LuckAnimatedNumber {
+        /**
+          * Anima na primeira renderização.
+          * @default true
+         */
+        "animateFirst"?: boolean;
+        /**
+          * @default "BRL"
+         */
+        "currency"?: string;
+        /**
+          * Duração em milissegundos.
+          * @default 800
+         */
+        "duration"?: number;
+        /**
+          * `currency` usa `currency`; `percent` espera fração (0,25 → 25 %).
+          * @default "decimal"
+         */
+        "format"?: "decimal" | "currency" | "percent";
+        /**
+          * Casas decimais. Padrão: as do formato (2 em moeda, 0 nos demais).
+         */
+        "fractionDigits"?: number;
+        /**
+          * Valor de partida da primeira animação.
+          * @default 0
+         */
+        "from"?: number;
+        /**
+          * @default "pt-BR"
+         */
+        "locale"?: string;
+        /**
+          * @default 0
+         */
+        "value"?: number;
+    }
     /**
      * Avatar circular: foto ou iniciais, com ponto de disponibilidade opcional.
      */
@@ -1694,6 +1851,23 @@ declare namespace LocalJSX {
           * @default 480
          */
         "width"?: number;
+    }
+    /**
+     * Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em vez de uma tela em branco.
+     */
+    interface LuckEmptyState {
+        /**
+          * Explicação de uma ou duas linhas.
+         */
+        "description"?: string;
+        /**
+          * Título curto: o que está vazio.
+         */
+        "heading": string;
+        /**
+          * Ícone Lucide no topo.
+         */
+        "icon"?: string;
     }
     /**
      * Ícone Lucide (traço 1.75, tamanho 16). O nome segue o kebab-case do Lucide: `arrow-up-right`.
@@ -2174,6 +2348,26 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Marcador de carregamento que ocupa o lugar do conteúdo para evitar salto de layout. É decorativo
+     * (`aria-hidden`): quem o usa marca a região com `aria-busy="true"` e avisa o fim do carregamento.
+     * Defina `width` e `height` com as medidas do conteúdo final.
+     */
+    interface LuckSkeleton {
+        /**
+          * Altura CSS. Padrão: `1em` na linha, `64px` no bloco e igual à largura no círculo.
+         */
+        "height"?: string;
+        /**
+          * `line` é uma linha de texto; `block` é uma superfície; `circle` é um avatar.
+          * @default "line"
+         */
+        "shape"?: "line" | "block" | "circle";
+        /**
+          * Largura CSS (ex.: `120px`, `60%`). Padrão: toda a largura.
+         */
+        "width"?: string;
+    }
+    /**
      * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
      */
     interface LuckSkillList {
@@ -2410,6 +2604,16 @@ declare namespace LocalJSX {
         "side"?: "top" | "bottom";
     }
 
+    interface LuckAnimatedNumberAttributes {
+        "value": number;
+        "from": number;
+        "format": "decimal" | "currency" | "percent";
+        "currency": string;
+        "locale": string;
+        "fractionDigits": number;
+        "duration": number;
+        "animateFirst": boolean;
+    }
     interface LuckAvatarAttributes {
         "src": string;
         "name": string;
@@ -2462,6 +2666,11 @@ declare namespace LocalJSX {
         "width": number;
         "closeLabel": string;
         "persistent": boolean;
+    }
+    interface LuckEmptyStateAttributes {
+        "heading": string;
+        "description": string;
+        "icon": string;
     }
     interface LuckIconAttributes {
         "name": string;
@@ -2585,6 +2794,11 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "required": boolean;
     }
+    interface LuckSkeletonAttributes {
+        "shape": "line" | "block" | "circle";
+        "width": string;
+        "height": string;
+    }
     interface LuckSkillListAttributes {
         "items": SkillItem[] | string;
         "open": number;
@@ -2651,12 +2865,14 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "luck-animated-number": Omit<LuckAnimatedNumber, keyof LuckAnimatedNumberAttributes> & { [K in keyof LuckAnimatedNumber & keyof LuckAnimatedNumberAttributes]?: LuckAnimatedNumber[K] } & { [K in keyof LuckAnimatedNumber & keyof LuckAnimatedNumberAttributes as `attr:${K}`]?: LuckAnimatedNumberAttributes[K] } & { [K in keyof LuckAnimatedNumber & keyof LuckAnimatedNumberAttributes as `prop:${K}`]?: LuckAnimatedNumber[K] };
         "luck-avatar": Omit<LuckAvatar, keyof LuckAvatarAttributes> & { [K in keyof LuckAvatar & keyof LuckAvatarAttributes]?: LuckAvatar[K] } & { [K in keyof LuckAvatar & keyof LuckAvatarAttributes as `attr:${K}`]?: LuckAvatarAttributes[K] } & { [K in keyof LuckAvatar & keyof LuckAvatarAttributes as `prop:${K}`]?: LuckAvatar[K] };
         "luck-badge": Omit<LuckBadge, keyof LuckBadgeAttributes> & { [K in keyof LuckBadge & keyof LuckBadgeAttributes]?: LuckBadge[K] } & { [K in keyof LuckBadge & keyof LuckBadgeAttributes as `attr:${K}`]?: LuckBadgeAttributes[K] } & { [K in keyof LuckBadge & keyof LuckBadgeAttributes as `prop:${K}`]?: LuckBadge[K] };
         "luck-button": Omit<LuckButton, keyof LuckButtonAttributes> & { [K in keyof LuckButton & keyof LuckButtonAttributes]?: LuckButton[K] } & { [K in keyof LuckButton & keyof LuckButtonAttributes as `attr:${K}`]?: LuckButtonAttributes[K] } & { [K in keyof LuckButton & keyof LuckButtonAttributes as `prop:${K}`]?: LuckButton[K] };
         "luck-card": Omit<LuckCard, keyof LuckCardAttributes> & { [K in keyof LuckCard & keyof LuckCardAttributes]?: LuckCard[K] } & { [K in keyof LuckCard & keyof LuckCardAttributes as `attr:${K}`]?: LuckCardAttributes[K] } & { [K in keyof LuckCard & keyof LuckCardAttributes as `prop:${K}`]?: LuckCard[K] };
         "luck-checkbox": Omit<LuckCheckbox, keyof LuckCheckboxAttributes> & { [K in keyof LuckCheckbox & keyof LuckCheckboxAttributes]?: LuckCheckbox[K] } & { [K in keyof LuckCheckbox & keyof LuckCheckboxAttributes as `attr:${K}`]?: LuckCheckboxAttributes[K] } & { [K in keyof LuckCheckbox & keyof LuckCheckboxAttributes as `prop:${K}`]?: LuckCheckbox[K] };
         "luck-dialog": Omit<LuckDialog, keyof LuckDialogAttributes> & { [K in keyof LuckDialog & keyof LuckDialogAttributes]?: LuckDialog[K] } & { [K in keyof LuckDialog & keyof LuckDialogAttributes as `attr:${K}`]?: LuckDialogAttributes[K] } & { [K in keyof LuckDialog & keyof LuckDialogAttributes as `prop:${K}`]?: LuckDialog[K] };
+        "luck-empty-state": Omit<LuckEmptyState, keyof LuckEmptyStateAttributes> & { [K in keyof LuckEmptyState & keyof LuckEmptyStateAttributes]?: LuckEmptyState[K] } & { [K in keyof LuckEmptyState & keyof LuckEmptyStateAttributes as `attr:${K}`]?: LuckEmptyStateAttributes[K] } & { [K in keyof LuckEmptyState & keyof LuckEmptyStateAttributes as `prop:${K}`]?: LuckEmptyState[K] } & OneOf<"heading", LuckEmptyState["heading"], LuckEmptyStateAttributes["heading"]>;
         "luck-icon": Omit<LuckIcon, keyof LuckIconAttributes> & { [K in keyof LuckIcon & keyof LuckIconAttributes]?: LuckIcon[K] } & { [K in keyof LuckIcon & keyof LuckIconAttributes as `attr:${K}`]?: LuckIconAttributes[K] } & { [K in keyof LuckIcon & keyof LuckIconAttributes as `prop:${K}`]?: LuckIcon[K] } & OneOf<"name", LuckIcon["name"], LuckIconAttributes["name"]>;
         "luck-icon-button": Omit<LuckIconButton, keyof LuckIconButtonAttributes> & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes]?: LuckIconButton[K] } & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes as `attr:${K}`]?: LuckIconButtonAttributes[K] } & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes as `prop:${K}`]?: LuckIconButton[K] } & OneOf<"icon", LuckIconButton["icon"], LuckIconButtonAttributes["icon"]> & OneOf<"label", LuckIconButton["label"], LuckIconButtonAttributes["label"]>;
         "luck-input": Omit<LuckInput, keyof LuckInputAttributes> & { [K in keyof LuckInput & keyof LuckInputAttributes]?: LuckInput[K] } & { [K in keyof LuckInput & keyof LuckInputAttributes as `attr:${K}`]?: LuckInputAttributes[K] } & { [K in keyof LuckInput & keyof LuckInputAttributes as `prop:${K}`]?: LuckInput[K] } & OneOf<"label", LuckInput["label"], LuckInputAttributes["label"]>;
@@ -2669,6 +2885,7 @@ declare namespace LocalJSX {
         "luck-radio": Omit<LuckRadio, keyof LuckRadioAttributes> & { [K in keyof LuckRadio & keyof LuckRadioAttributes]?: LuckRadio[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `attr:${K}`]?: LuckRadioAttributes[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `prop:${K}`]?: LuckRadio[K] } & OneOf<"value", LuckRadio["value"], LuckRadioAttributes["value"]>;
         "luck-radio-group": Omit<LuckRadioGroup, keyof LuckRadioGroupAttributes> & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes]?: LuckRadioGroup[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `attr:${K}`]?: LuckRadioGroupAttributes[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `prop:${K}`]?: LuckRadioGroup[K] };
         "luck-select": Omit<LuckSelect, keyof LuckSelectAttributes> & { [K in keyof LuckSelect & keyof LuckSelectAttributes]?: LuckSelect[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `attr:${K}`]?: LuckSelectAttributes[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `prop:${K}`]?: LuckSelect[K] } & OneOf<"label", LuckSelect["label"], LuckSelectAttributes["label"]>;
+        "luck-skeleton": Omit<LuckSkeleton, keyof LuckSkeletonAttributes> & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes]?: LuckSkeleton[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `attr:${K}`]?: LuckSkeletonAttributes[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `prop:${K}`]?: LuckSkeleton[K] };
         "luck-skill-list": Omit<LuckSkillList, keyof LuckSkillListAttributes> & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes]?: LuckSkillList[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `attr:${K}`]?: LuckSkillListAttributes[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `prop:${K}`]?: LuckSkillList[K] };
         "luck-social-links": Omit<LuckSocialLinks, keyof LuckSocialLinksAttributes> & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes]?: LuckSocialLinks[K] } & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes as `attr:${K}`]?: LuckSocialLinksAttributes[K] } & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes as `prop:${K}`]?: LuckSocialLinks[K] };
         "luck-stat": Omit<LuckStat, keyof LuckStatAttributes> & { [K in keyof LuckStat & keyof LuckStatAttributes]?: LuckStat[K] } & { [K in keyof LuckStat & keyof LuckStatAttributes as `attr:${K}`]?: LuckStatAttributes[K] } & { [K in keyof LuckStat & keyof LuckStatAttributes as `prop:${K}`]?: LuckStat[K] } & OneOf<"heading", LuckStat["heading"], LuckStatAttributes["heading"]>;
@@ -2686,6 +2903,12 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            /**
+             * Número que sobe (ou desce) até o valor novo com desaceleração. Formata com `Intl.NumberFormat`.
+             * Leitores de tela recebem só o valor final; com movimento reduzido, o valor aparece sem animação.
+             * A primeira renderização anima a partir de `from`; use `animate-first="false"` para começar no valor.
+             */
+            "luck-animated-number": LocalJSX.IntrinsicElements["luck-animated-number"] & JSXBase.HTMLAttributes<HTMLLuckAnimatedNumberElement>;
             /**
              * Avatar circular: foto ou iniciais, com ponto de disponibilidade opcional.
              */
@@ -2714,6 +2937,10 @@ declare module "@stencil/core" {
              * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
              */
             "luck-dialog": LocalJSX.IntrinsicElements["luck-dialog"] & JSXBase.HTMLAttributes<HTMLLuckDialogElement>;
+            /**
+             * Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em vez de uma tela em branco.
+             */
+            "luck-empty-state": LocalJSX.IntrinsicElements["luck-empty-state"] & JSXBase.HTMLAttributes<HTMLLuckEmptyStateElement>;
             /**
              * Ícone Lucide (traço 1.75, tamanho 16). O nome segue o kebab-case do Lucide: `arrow-up-right`.
              * Ícones fora do conjunto padrão entram com `registerIcons` ou `setIconLoader`.
@@ -2780,6 +3007,12 @@ declare module "@stencil/core" {
              * Opções via `options` (array ou JSON) ou `<option>` filhos.
              */
             "luck-select": LocalJSX.IntrinsicElements["luck-select"] & JSXBase.HTMLAttributes<HTMLLuckSelectElement>;
+            /**
+             * Marcador de carregamento que ocupa o lugar do conteúdo para evitar salto de layout. É decorativo
+             * (`aria-hidden`): quem o usa marca a região com `aria-busy="true"` e avisa o fim do carregamento.
+             * Defina `width` e `height` com as medidas do conteúdo final.
+             */
+            "luck-skeleton": LocalJSX.IntrinsicElements["luck-skeleton"] & JSXBase.HTMLAttributes<HTMLLuckSkeletonElement>;
             /**
              * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
              */

@@ -109,6 +109,17 @@ grupo("teclado", () => {
     await userEvent.tab();
     expect(activeHost()).toBe(root.querySelector('luck-tab[value="c"]'));
   });
+  it("estado vazio: só a ação entra no Tab; skeleton e número animado ficam fora do fluxo", async () => {
+    const root = await mount(`
+      <luck-skeleton width="120px"></luck-skeleton>
+      <luck-animated-number value="10" duration="0"></luck-animated-number>
+      <luck-empty-state heading="Nada por aqui"><luck-button slot="action" size="sm">Criar</luck-button></luck-empty-state>`);
+    await userEvent.tab();
+    expect(activeHost()).toBe(root.querySelector("luck-button"));
+    await userEvent.tab();
+    expect(activeHost()).not.toBe(root.querySelector("luck-skeleton"));
+    expect(activeHost()).not.toBe(root.querySelector("luck-animated-number"));
+  });
   it("nav rail: Tab passa pelas seções na ordem e Enter emite luckNavigate", async () => {
     const root = await mount(`${RAIL}${STAT}`);
     const rail = root.querySelector<HTMLLuckNavRailElement>("luck-nav-rail")!;
@@ -309,6 +320,9 @@ grupo("contraste e semântica (axe)", () => {
     <luck-button variant="secondary">Secundário</luck-button>
     <luck-button variant="ghost">Fantasma</luck-button>
     <luck-icon-button icon="github" label="GitHub"></luck-icon-button>
+    <luck-skeleton width="120px"></luck-skeleton>
+    <luck-empty-state heading="Nada por aqui" description="Crie o primeiro item." icon="inbox"><luck-button slot="action" size="sm">Criar</luck-button></luck-empty-state>
+    <luck-animated-number value="1234.5" format="currency" duration="0"></luck-animated-number>
     <luck-badge tone="accent" dot>Disponível</luck-badge>
     <luck-badge tone="company">FCx Labs</luck-badge>
     <luck-badge tone="knowledge">Design</luck-badge>
