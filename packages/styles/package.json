@@ -40,5 +40,17 @@
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/manrope": "5.3.0",
     "@types/node": "^24.0.0"
+  },
+  "nx": {
+    "targets": {
+      "nx-release-publish": {
+        "executor": "nx:run-commands",
+        "dependsOn": [],
+        "options": {
+          "command": "node ../../scripts/publish-if-new.mjs",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
   }
 }
