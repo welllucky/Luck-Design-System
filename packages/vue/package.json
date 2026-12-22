@@ -1,6 +1,6 @@
 {
   "name": "@welllucky/luck-vue",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Componentes Vue 3 do Luck (gerados a partir de @welllucky/luck-core), com v-model.",
   "license": "UNLICENSED",
   "repository": {
