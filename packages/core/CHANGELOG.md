@@ -1,3 +1,13 @@
+## 0.1.2 (2026-12-22)
+
+### 🚀 Features
+
+- **core:** adiciona luck-skeleton, luck-empty-state e luck-animated-number ([fd2499a](https://github.com/welllucky/Luck-Design-System/commit/fd2499a))
+
+### 🩹 Fixes
+
+- **core:** título do luck-empty-state vira cabeçalho semântico ([01351c1](https://github.com/welllucky/Luck-Design-System/commit/01351c1))
+
 ## 0.1.1 (2026-10-12)
 
 ### 🚀 Features
