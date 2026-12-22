@@ -36,6 +36,7 @@
  - [luck-empty-state](../luck-empty-state)
  - [luck-icon-button](../luck-icon-button)
  - [luck-input](../luck-input)
+ - [luck-menu-item](../luck-menu-item)
  - [luck-nav-rail](../luck-nav-rail)
  - [luck-navbar](../luck-navbar)
  - [luck-project-card](../luck-project-card)
@@ -53,6 +54,7 @@ graph TD;
   luck-empty-state --> luck-icon
   luck-icon-button --> luck-icon
   luck-input --> luck-icon
+  luck-menu-item --> luck-icon
   luck-nav-rail --> luck-icon
   luck-navbar --> luck-icon
   luck-project-card --> luck-icon

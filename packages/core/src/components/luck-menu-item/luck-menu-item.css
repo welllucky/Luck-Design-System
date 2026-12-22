@@ -1,0 +1,41 @@
+@import "../../styles/shared.css";
+
+:host {
+  display: block;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--d-fast);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--surface-3);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+:host([tone="danger"]) .item {
+  color: var(--danger);
+}
+
+.item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
