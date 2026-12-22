@@ -147,6 +147,38 @@ export const Gaveta: Story = {
   },
 };
 
+export const GavetaInferior: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: '`placement="bottom"`: a gaveta sobe da borda inferior e ocupa a largura toda, ideal no celular.',
+      },
+    },
+  },
+  render: () => html`
+    <luck-button @click=${() => ((document.getElementById("demo-bottom") as HTMLLuckDialogElement).open = true)}>
+      Abrir gaveta inferior
+    </luck-button>
+    <luck-dialog id="demo-bottom" heading="Período" placement="bottom">
+      <luck-input label="Início"></luck-input>
+      <luck-button slot="actions">Aplicar</luck-button>
+    </luck-dialog>
+  `,
+  play: async ({ canvasElement }) => {
+    const trigger = await ready<HTMLLuckButtonElement>(canvasElement, "luck-button");
+    const dialog = await ready<HTMLLuckDialogElement>(canvasElement, "luck-dialog");
+    await expect(dialog).toHaveAttribute("placement", "bottom");
+    await userEvent.click(part(trigger, "button"));
+    await waitFor(() => expect(part<HTMLDialogElement>(dialog, "dialog").open).toBe(true));
+    await waitFor(() => {
+      const r = part(dialog, ".panel").getBoundingClientRect();
+      expect(Math.round(r.bottom)).toBe(window.innerHeight);
+      expect(Math.round(r.width)).toBe(window.innerWidth);
+    });
+    await dialog.hide();
+  },
+};
+
 export const Menu: Story = {
   parameters: {
     docs: {
@@ -179,6 +211,33 @@ export const Menu: Story = {
       await userEvent.click(part(item, "button"));
       await waitFor(() => expect(menu.open).toBe(false));
       await expect(chosen.at(-1)?.detail.value).toBe("config");
+    });
+    await step("o gatilho expõe o estado ARIA no controle focável", async () => {
+      const botao = part(trigger, "button");
+      await waitFor(() => expect(botao).toHaveAttribute("aria-haspopup", "menu"));
+      await waitFor(() => expect(botao).toHaveAttribute("aria-expanded", "false"));
+    });
+    await step("setas, Home e End navegam em círculo e Esc devolve o foco ao gatilho", async () => {
+      await menu.show();
+      const item = (v: string) => canvasElement.querySelector(`luck-menu-item[value="${v}"]`);
+      await waitFor(() => expect(document.activeElement).toBe(item("perfil")));
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(document.activeElement).toBe(item("config")));
+      await userEvent.keyboard("{End}");
+      await waitFor(() => expect(document.activeElement).toBe(item("sair")));
+      await userEvent.keyboard("{ArrowDown}");
+      await waitFor(() => expect(document.activeElement).toBe(item("perfil")));
+      await userEvent.keyboard("{Home}");
+      await waitFor(() => expect(document.activeElement).toBe(item("perfil")));
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(menu.open).toBe(false));
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
+    });
+    await step("clique fora fecha", async () => {
+      await menu.show();
+      await waitFor(() => expect(menu.open).toBe(true));
+      await userEvent.click(document.body);
+      await waitFor(() => expect(menu.open).toBe(false));
     });
   },
 };

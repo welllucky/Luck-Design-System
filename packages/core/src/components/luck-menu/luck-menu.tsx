@@ -37,11 +37,21 @@ export class LuckMenu {
   }
 
   componentDidRender() {
-    const t = this.trigger;
+    void this.syncTrigger();
+  }
+
+  /**
+   * Os atributos ARIA vão para o controle que recebe o foco: se o gatilho é um componente Luck (ex.:
+   * `luck-button`), é o `<button>`/`<a>` dentro do Shadow DOM, não o host.
+   */
+  private async syncTrigger() {
+    const t = this.trigger as (HTMLElement & { componentOnReady?: () => Promise<unknown> }) | null;
     if (!t) return;
-    t.setAttribute("aria-haspopup", "menu");
-    t.setAttribute("aria-expanded", this.open ? "true" : "false");
-    t.setAttribute("aria-controls", this.panelId);
+    await t.componentOnReady?.();
+    const control = t.shadowRoot?.querySelector<HTMLElement>("button, a[href]") ?? t;
+    control.setAttribute("aria-haspopup", "menu");
+    control.setAttribute("aria-expanded", this.open ? "true" : "false");
+    control.setAttribute("aria-controls", this.panelId);
   }
 
   /** Abre o menu e foca o primeiro item. */
