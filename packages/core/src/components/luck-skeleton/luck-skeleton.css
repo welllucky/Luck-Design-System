@@ -1,0 +1,28 @@
+@import "../../styles/shared.css";
+
+:host {
+  display: block;
+  width: var(--_w, 100%);
+  height: var(--_h, 1em);
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  animation: luck-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+:host([shape="block"]) {
+  height: var(--_h, 64px);
+  border-radius: var(--radius-md);
+}
+
+:host([shape="circle"]) {
+  width: var(--_w, 40px);
+  height: var(--_h, var(--_w, 40px));
+  border-radius: 50%;
+}
+
+@keyframes luck-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

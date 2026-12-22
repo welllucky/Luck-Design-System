@@ -1,0 +1,61 @@
+@import "../../styles/shared.css";
+@import "../../styles/keyframes.css";
+
+:host {
+  display: block;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  animation: luck-empty-in var(--d-slow) var(--ease-spring) both;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--fg-muted);
+}
+
+.heading {
+  margin: 0;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.description {
+  margin: 0;
+  max-width: 24rem;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.action:not(:has(::slotted(*))) {
+  display: none;
+}
+
+@keyframes luck-empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
