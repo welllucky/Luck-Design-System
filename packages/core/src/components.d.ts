@@ -291,6 +291,11 @@ export namespace Components {
          */
         "heading": string;
         /**
+          * Nível do título na hierarquia da página (2 a 6), para entrar no esboço de títulos.
+          * @default 3
+         */
+        "headingLevel": 2 | 3 | 4 | 5 | 6;
+        /**
           * Ícone Lucide no topo.
          */
         "icon"?: string;
@@ -1865,6 +1870,11 @@ declare namespace LocalJSX {
          */
         "heading": string;
         /**
+          * Nível do título na hierarquia da página (2 a 6), para entrar no esboço de títulos.
+          * @default 3
+         */
+        "headingLevel"?: 2 | 3 | 4 | 5 | 6;
+        /**
           * Ícone Lucide no topo.
          */
         "icon"?: string;
@@ -2670,6 +2680,7 @@ declare namespace LocalJSX {
     interface LuckEmptyStateAttributes {
         "heading": string;
         "description": string;
+        "headingLevel": 2 | 3 | 4 | 5 | 6;
         "icon": string;
     }
     interface LuckIconAttributes {

@@ -17,10 +17,13 @@ export class LuckEmptyState {
   @Prop() heading!: string;
   /** Explicação de uma ou duas linhas. */
   @Prop() description?: string;
+  /** Nível do título na hierarquia da página (2 a 6), para entrar no esboço de títulos. */
+  @Prop() headingLevel: 2 | 3 | 4 | 5 | 6 = 3;
   /** Ícone Lucide no topo. */
   @Prop() icon?: string;
 
   render() {
+    const Heading = `h${Math.min(Math.max(Number(this.headingLevel) || 3, 2), 6)}` as "h3";
     return (
       <Host>
         <div class="box" part="box">
@@ -29,7 +32,7 @@ export class LuckEmptyState {
               <luck-icon name={this.icon} size={20} />
             </span>
           )}
-          <p class="heading">{this.heading}</p>
+          <Heading class="heading">{this.heading}</Heading>
           {this.description && <p class="description">{this.description}</p>}
           <slot />
           <div class="action">
