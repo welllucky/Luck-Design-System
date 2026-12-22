@@ -1,6 +1,6 @@
 {
   "name": "@welllucky/luck-tokens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tokens de design do WL3 (cores, tipografia, espaçamento, raios, sombras e movimento) em CSS, JS e JSON.",
   "license": "UNLICENSED",
   "repository": {
