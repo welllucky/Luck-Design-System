@@ -109,6 +109,42 @@ grupo("teclado", () => {
     await userEvent.tab();
     expect(activeHost()).toBe(root.querySelector('luck-tab[value="c"]'));
   });
+  it("menu: Enter abre, setas navegam em círculo, Esc fecha e devolve o foco ao gatilho", async () => {
+    const root = await mount(`
+      <luck-menu label="Ações">
+        <luck-button slot="trigger">Conta</luck-button>
+        <luck-menu-item value="a">Perfil</luck-menu-item>
+        <luck-menu-item value="b" disabled>Bloqueado</luck-menu-item>
+        <luck-menu-item value="c">Sair</luck-menu-item>
+      </luck-menu>`);
+    const menu = root.querySelector<HTMLLuckMenuElement>("luck-menu")!;
+    const trigger = root.querySelector("luck-button")!;
+    await userEvent.tab();
+    expect(activeHost()).toBe(trigger);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => menu.open).toBe(true);
+    await expect.poll(() => activeHost()).toBe(root.querySelector('luck-menu-item[value="a"]'));
+    await userEvent.keyboard("{ArrowDown}");
+    expect(activeHost()).toBe(root.querySelector('luck-menu-item[value="c"]')); // pula o desabilitado
+    await userEvent.keyboard("{ArrowDown}");
+    expect(activeHost()).toBe(root.querySelector('luck-menu-item[value="a"]'));
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => menu.open).toBe(false);
+    expect(activeHost()).toBe(trigger);
+  });
+  it("gaveta: foco entra, fica preso e Esc fecha devolvendo o foco", async () => {
+    const root = await mount(`
+      <luck-button id="g">Abrir</luck-button>
+      <luck-dialog heading="Filtros" placement="bottom"><luck-input label="Nome"></luck-input></luck-dialog>`);
+    const dialog = root.querySelector<HTMLLuckDialogElement>("luck-dialog")!;
+    root.querySelector("#g")!.addEventListener("click", () => dialog.show());
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => part<HTMLDialogElement>(dialog, "dialog").open).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => dialog.open).toBe(false);
+    await expect.poll(() => activeHost()).toBe(root.querySelector("#g"));
+  });
   it("nav rail: Tab passa pelas seções na ordem e Enter emite luckNavigate", async () => {
     const root = await mount(`${RAIL}${STAT}`);
     const rail = root.querySelector<HTMLLuckNavRailElement>("luck-nav-rail")!;
@@ -309,6 +345,8 @@ grupo("contraste e semântica (axe)", () => {
     <luck-button variant="secondary">Secundário</luck-button>
     <luck-button variant="ghost">Fantasma</luck-button>
     <luck-icon-button icon="github" label="GitHub"></luck-icon-button>
+    <luck-separator></luck-separator>
+    <luck-menu open label="Ações"><luck-button slot="trigger">Conta</luck-button><luck-menu-item value="a" icon="user">Perfil</luck-menu-item><luck-menu-item value="b" tone="danger">Sair</luck-menu-item></luck-menu>
     <luck-badge tone="accent" dot>Disponível</luck-badge>
     <luck-badge tone="company">FCx Labs</luck-badge>
     <luck-badge tone="knowledge">Design</luck-badge>

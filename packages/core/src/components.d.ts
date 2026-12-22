@@ -196,6 +196,8 @@ export namespace Components {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
+     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * secundários; `bottom` é a escolha natural no celular.
      */
     interface LuckDialog {
         /**
@@ -226,11 +228,16 @@ export namespace Components {
          */
         "persistent": boolean;
         /**
+          * `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior.
+          * @default "center"
+         */
+        "placement": "center" | "end" | "bottom";
+        /**
           * Abre o diálogo.
          */
         "show": () => Promise<void>;
         /**
-          * Largura máxima do painel em px.
+          * Largura máxima do painel em px (no `bottom`, a largura é a da tela).
           * @default 480
          */
         "width": number;
@@ -410,6 +417,55 @@ export namespace Components {
           * @default "symbol"
          */
         "variant": "symbol" | "horizontal" | "stacked" | "signature" | "wordmark" | "app-icon";
+    }
+    /**
+     * Menu suspenso aberto por um gatilho. Setas, Home e End movem o foco; Esc fecha e devolve o foco ao
+     * gatilho; clique fora fecha. A escolha emite `luckSelect` com o `value` do `luck-menu-item`.
+     */
+    interface LuckMenu {
+        /**
+          * Lado em que o painel se alinha ao gatilho.
+          * @default "start"
+         */
+        "align": "start" | "end";
+        /**
+          * Fecha o menu.
+         */
+        "hide": () => Promise<void>;
+        /**
+          * Nome acessível do menu.
+         */
+        "label"?: string;
+        /**
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Abre o menu e foca o primeiro item.
+         */
+        "show": () => Promise<void>;
+    }
+    /**
+     * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
+     */
+    interface LuckMenuItem {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Ícone Lucide antes do rótulo.
+         */
+        "icon"?: string;
+        /**
+          * `danger` para ações destrutivas.
+          * @default "neutral"
+         */
+        "tone": "neutral" | "danger";
+        /**
+          * Identifica o item no evento `luckSelect` do menu.
+         */
+        "value"?: string;
     }
     /**
      * Mensagem de uma conversa, como as de um assistente. A pergunta (`from="user"`) alinha à direita; a resposta
@@ -661,6 +717,21 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Linha fina que separa blocos. Decorativa por padrão (`role="none"`); com `decorative="false"` vira um
+     * separador semântico que leitores de tela anunciam.
+     */
+    interface LuckSeparator {
+        /**
+          * Sem significado para leitores de tela.
+          * @default true
+         */
+        "decorative": boolean;
+        /**
+          * @default "horizontal"
+         */
+        "orientation": "horizontal" | "vertical";
+    }
+    /**
      * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
      */
     interface LuckSkillList {
@@ -900,6 +971,10 @@ export interface LuckInputCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLLuckInputElement;
 }
+export interface LuckMenuCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLuckMenuElement;
+}
 export interface LuckNavRailCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLLuckNavRailElement;
@@ -1026,6 +1101,8 @@ declare global {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
+     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * secundários; `bottom` é a escolha natural no celular.
      */
     interface HTMLLuckDialogElement extends Components.LuckDialog, HTMLStencilElement {
         addEventListener<K extends keyof HTMLLuckDialogElementEventMap>(type: K, listener: (this: HTMLLuckDialogElement, ev: LuckDialogCustomEvent<HTMLLuckDialogElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -1105,6 +1182,36 @@ declare global {
     var HTMLLuckLogoElement: {
         prototype: HTMLLuckLogoElement;
         new (): HTMLLuckLogoElement;
+    };
+    interface HTMLLuckMenuElementEventMap {
+        "luckSelect": { value: string | undefined };
+    }
+    /**
+     * Menu suspenso aberto por um gatilho. Setas, Home e End movem o foco; Esc fecha e devolve o foco ao
+     * gatilho; clique fora fecha. A escolha emite `luckSelect` com o `value` do `luck-menu-item`.
+     */
+    interface HTMLLuckMenuElement extends Components.LuckMenu, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLuckMenuElementEventMap>(type: K, listener: (this: HTMLLuckMenuElement, ev: LuckMenuCustomEvent<HTMLLuckMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLuckMenuElementEventMap>(type: K, listener: (this: HTMLLuckMenuElement, ev: LuckMenuCustomEvent<HTMLLuckMenuElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLuckMenuElement: {
+        prototype: HTMLLuckMenuElement;
+        new (): HTMLLuckMenuElement;
+    };
+    /**
+     * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
+     */
+    interface HTMLLuckMenuItemElement extends Components.LuckMenuItem, HTMLStencilElement {
+    }
+    var HTMLLuckMenuItemElement: {
+        prototype: HTMLLuckMenuItemElement;
+        new (): HTMLLuckMenuItemElement;
     };
     /**
      * Mensagem de uma conversa, como as de um assistente. A pergunta (`from="user"`) alinha à direita; a resposta
@@ -1261,6 +1368,16 @@ declare global {
     var HTMLLuckSelectElement: {
         prototype: HTMLLuckSelectElement;
         new (): HTMLLuckSelectElement;
+    };
+    /**
+     * Linha fina que separa blocos. Decorativa por padrão (`role="none"`); com `decorative="false"` vira um
+     * separador semântico que leitores de tela anunciam.
+     */
+    interface HTMLLuckSeparatorElement extends Components.LuckSeparator, HTMLStencilElement {
+    }
+    var HTMLLuckSeparatorElement: {
+        prototype: HTMLLuckSeparatorElement;
+        new (): HTMLLuckSeparatorElement;
     };
     interface HTMLLuckSkillListElementEventMap {
         "luckToggle": { index: number };
@@ -1446,6 +1563,8 @@ declare global {
         "luck-icon-button": HTMLLuckIconButtonElement;
         "luck-input": HTMLLuckInputElement;
         "luck-logo": HTMLLuckLogoElement;
+        "luck-menu": HTMLLuckMenuElement;
+        "luck-menu-item": HTMLLuckMenuItemElement;
         "luck-message": HTMLLuckMessageElement;
         "luck-meter": HTMLLuckMeterElement;
         "luck-nav-rail": HTMLLuckNavRailElement;
@@ -1454,6 +1573,7 @@ declare global {
         "luck-radio": HTMLLuckRadioElement;
         "luck-radio-group": HTMLLuckRadioGroupElement;
         "luck-select": HTMLLuckSelectElement;
+        "luck-separator": HTMLLuckSeparatorElement;
         "luck-skill-list": HTMLLuckSkillListElement;
         "luck-social-links": HTMLLuckSocialLinksElement;
         "luck-stat": HTMLLuckStatElement;
@@ -1660,6 +1780,8 @@ declare namespace LocalJSX {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
+     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * secundários; `bottom` é a escolha natural no celular.
      */
     interface LuckDialog {
         /**
@@ -1690,7 +1812,12 @@ declare namespace LocalJSX {
          */
         "persistent"?: boolean;
         /**
-          * Largura máxima do painel em px.
+          * `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior.
+          * @default "center"
+         */
+        "placement"?: "center" | "end" | "bottom";
+        /**
+          * Largura máxima do painel em px (no `bottom`, a largura é a da tela).
           * @default 480
          */
         "width"?: number;
@@ -1886,6 +2013,51 @@ declare namespace LocalJSX {
           * @default "symbol"
          */
         "variant"?: "symbol" | "horizontal" | "stacked" | "signature" | "wordmark" | "app-icon";
+    }
+    /**
+     * Menu suspenso aberto por um gatilho. Setas, Home e End movem o foco; Esc fecha e devolve o foco ao
+     * gatilho; clique fora fecha. A escolha emite `luckSelect` com o `value` do `luck-menu-item`.
+     */
+    interface LuckMenu {
+        /**
+          * Lado em que o painel se alinha ao gatilho.
+          * @default "start"
+         */
+        "align"?: "start" | "end";
+        /**
+          * Nome acessível do menu.
+         */
+        "label"?: string;
+        /**
+          * Emitido ao escolher um item habilitado.
+         */
+        "onLuckSelect"?: (event: LuckMenuCustomEvent<{ value: string | undefined }>) => void;
+        /**
+          * @default false
+         */
+        "open"?: boolean;
+    }
+    /**
+     * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
+     */
+    interface LuckMenuItem {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Ícone Lucide antes do rótulo.
+         */
+        "icon"?: string;
+        /**
+          * `danger` para ações destrutivas.
+          * @default "neutral"
+         */
+        "tone"?: "neutral" | "danger";
+        /**
+          * Identifica o item no evento `luckSelect` do menu.
+         */
+        "value"?: string;
     }
     /**
      * Mensagem de uma conversa, como as de um assistente. A pergunta (`from="user"`) alinha à direita; a resposta
@@ -2174,6 +2346,21 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Linha fina que separa blocos. Decorativa por padrão (`role="none"`); com `decorative="false"` vira um
+     * separador semântico que leitores de tela anunciam.
+     */
+    interface LuckSeparator {
+        /**
+          * Sem significado para leitores de tela.
+          * @default true
+         */
+        "decorative"?: boolean;
+        /**
+          * @default "horizontal"
+         */
+        "orientation"?: "horizontal" | "vertical";
+    }
+    /**
      * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
      */
     interface LuckSkillList {
@@ -2459,6 +2646,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "heading": string;
         "description": string;
+        "placement": "center" | "end" | "bottom";
         "width": number;
         "closeLabel": string;
         "persistent": boolean;
@@ -2513,6 +2701,17 @@ declare namespace LocalJSX {
         "name": string;
         "tagline": string;
         "label": string;
+    }
+    interface LuckMenuAttributes {
+        "open": boolean;
+        "align": "start" | "end";
+        "label": string;
+    }
+    interface LuckMenuItemAttributes {
+        "value": string;
+        "icon": string;
+        "disabled": boolean;
+        "tone": "neutral" | "danger";
     }
     interface LuckMessageAttributes {
         "from": "user" | "assistant";
@@ -2584,6 +2783,10 @@ declare namespace LocalJSX {
         "error": string;
         "disabled": boolean;
         "required": boolean;
+    }
+    interface LuckSeparatorAttributes {
+        "orientation": "horizontal" | "vertical";
+        "decorative": boolean;
     }
     interface LuckSkillListAttributes {
         "items": SkillItem[] | string;
@@ -2661,6 +2864,8 @@ declare namespace LocalJSX {
         "luck-icon-button": Omit<LuckIconButton, keyof LuckIconButtonAttributes> & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes]?: LuckIconButton[K] } & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes as `attr:${K}`]?: LuckIconButtonAttributes[K] } & { [K in keyof LuckIconButton & keyof LuckIconButtonAttributes as `prop:${K}`]?: LuckIconButton[K] } & OneOf<"icon", LuckIconButton["icon"], LuckIconButtonAttributes["icon"]> & OneOf<"label", LuckIconButton["label"], LuckIconButtonAttributes["label"]>;
         "luck-input": Omit<LuckInput, keyof LuckInputAttributes> & { [K in keyof LuckInput & keyof LuckInputAttributes]?: LuckInput[K] } & { [K in keyof LuckInput & keyof LuckInputAttributes as `attr:${K}`]?: LuckInputAttributes[K] } & { [K in keyof LuckInput & keyof LuckInputAttributes as `prop:${K}`]?: LuckInput[K] } & OneOf<"label", LuckInput["label"], LuckInputAttributes["label"]>;
         "luck-logo": Omit<LuckLogo, keyof LuckLogoAttributes> & { [K in keyof LuckLogo & keyof LuckLogoAttributes]?: LuckLogo[K] } & { [K in keyof LuckLogo & keyof LuckLogoAttributes as `attr:${K}`]?: LuckLogoAttributes[K] } & { [K in keyof LuckLogo & keyof LuckLogoAttributes as `prop:${K}`]?: LuckLogo[K] };
+        "luck-menu": Omit<LuckMenu, keyof LuckMenuAttributes> & { [K in keyof LuckMenu & keyof LuckMenuAttributes]?: LuckMenu[K] } & { [K in keyof LuckMenu & keyof LuckMenuAttributes as `attr:${K}`]?: LuckMenuAttributes[K] } & { [K in keyof LuckMenu & keyof LuckMenuAttributes as `prop:${K}`]?: LuckMenu[K] };
+        "luck-menu-item": Omit<LuckMenuItem, keyof LuckMenuItemAttributes> & { [K in keyof LuckMenuItem & keyof LuckMenuItemAttributes]?: LuckMenuItem[K] } & { [K in keyof LuckMenuItem & keyof LuckMenuItemAttributes as `attr:${K}`]?: LuckMenuItemAttributes[K] } & { [K in keyof LuckMenuItem & keyof LuckMenuItemAttributes as `prop:${K}`]?: LuckMenuItem[K] };
         "luck-message": Omit<LuckMessage, keyof LuckMessageAttributes> & { [K in keyof LuckMessage & keyof LuckMessageAttributes]?: LuckMessage[K] } & { [K in keyof LuckMessage & keyof LuckMessageAttributes as `attr:${K}`]?: LuckMessageAttributes[K] } & { [K in keyof LuckMessage & keyof LuckMessageAttributes as `prop:${K}`]?: LuckMessage[K] };
         "luck-meter": Omit<LuckMeter, keyof LuckMeterAttributes> & { [K in keyof LuckMeter & keyof LuckMeterAttributes]?: LuckMeter[K] } & { [K in keyof LuckMeter & keyof LuckMeterAttributes as `attr:${K}`]?: LuckMeterAttributes[K] } & { [K in keyof LuckMeter & keyof LuckMeterAttributes as `prop:${K}`]?: LuckMeter[K] } & OneOf<"label", LuckMeter["label"], LuckMeterAttributes["label"]>;
         "luck-nav-rail": Omit<LuckNavRail, keyof LuckNavRailAttributes> & { [K in keyof LuckNavRail & keyof LuckNavRailAttributes]?: LuckNavRail[K] } & { [K in keyof LuckNavRail & keyof LuckNavRailAttributes as `attr:${K}`]?: LuckNavRailAttributes[K] } & { [K in keyof LuckNavRail & keyof LuckNavRailAttributes as `prop:${K}`]?: LuckNavRail[K] };
@@ -2669,6 +2874,7 @@ declare namespace LocalJSX {
         "luck-radio": Omit<LuckRadio, keyof LuckRadioAttributes> & { [K in keyof LuckRadio & keyof LuckRadioAttributes]?: LuckRadio[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `attr:${K}`]?: LuckRadioAttributes[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `prop:${K}`]?: LuckRadio[K] } & OneOf<"value", LuckRadio["value"], LuckRadioAttributes["value"]>;
         "luck-radio-group": Omit<LuckRadioGroup, keyof LuckRadioGroupAttributes> & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes]?: LuckRadioGroup[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `attr:${K}`]?: LuckRadioGroupAttributes[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `prop:${K}`]?: LuckRadioGroup[K] };
         "luck-select": Omit<LuckSelect, keyof LuckSelectAttributes> & { [K in keyof LuckSelect & keyof LuckSelectAttributes]?: LuckSelect[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `attr:${K}`]?: LuckSelectAttributes[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `prop:${K}`]?: LuckSelect[K] } & OneOf<"label", LuckSelect["label"], LuckSelectAttributes["label"]>;
+        "luck-separator": Omit<LuckSeparator, keyof LuckSeparatorAttributes> & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes]?: LuckSeparator[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `attr:${K}`]?: LuckSeparatorAttributes[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `prop:${K}`]?: LuckSeparator[K] };
         "luck-skill-list": Omit<LuckSkillList, keyof LuckSkillListAttributes> & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes]?: LuckSkillList[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `attr:${K}`]?: LuckSkillListAttributes[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `prop:${K}`]?: LuckSkillList[K] };
         "luck-social-links": Omit<LuckSocialLinks, keyof LuckSocialLinksAttributes> & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes]?: LuckSocialLinks[K] } & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes as `attr:${K}`]?: LuckSocialLinksAttributes[K] } & { [K in keyof LuckSocialLinks & keyof LuckSocialLinksAttributes as `prop:${K}`]?: LuckSocialLinks[K] };
         "luck-stat": Omit<LuckStat, keyof LuckStatAttributes> & { [K in keyof LuckStat & keyof LuckStatAttributes]?: LuckStat[K] } & { [K in keyof LuckStat & keyof LuckStatAttributes as `attr:${K}`]?: LuckStatAttributes[K] } & { [K in keyof LuckStat & keyof LuckStatAttributes as `prop:${K}`]?: LuckStat[K] } & OneOf<"heading", LuckStat["heading"], LuckStatAttributes["heading"]>;
@@ -2712,6 +2918,8 @@ declare module "@stencil/core" {
             /**
              * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
              * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
+             * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+             * secundários; `bottom` é a escolha natural no celular.
              */
             "luck-dialog": LocalJSX.IntrinsicElements["luck-dialog"] & JSXBase.HTMLAttributes<HTMLLuckDialogElement>;
             /**
@@ -2734,6 +2942,15 @@ declare module "@stencil/core" {
              * Não espelhar, girar ou distorcer; nunca azul ou roxo. Mínimo: símbolo 16 px, horizontal 96 px.
              */
             "luck-logo": LocalJSX.IntrinsicElements["luck-logo"] & JSXBase.HTMLAttributes<HTMLLuckLogoElement>;
+            /**
+             * Menu suspenso aberto por um gatilho. Setas, Home e End movem o foco; Esc fecha e devolve o foco ao
+             * gatilho; clique fora fecha. A escolha emite `luckSelect` com o `value` do `luck-menu-item`.
+             */
+            "luck-menu": LocalJSX.IntrinsicElements["luck-menu"] & JSXBase.HTMLAttributes<HTMLLuckMenuElement>;
+            /**
+             * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
+             */
+            "luck-menu-item": LocalJSX.IntrinsicElements["luck-menu-item"] & JSXBase.HTMLAttributes<HTMLLuckMenuItemElement>;
             /**
              * Mensagem de uma conversa, como as de um assistente. A pergunta (`from="user"`) alinha à direita; a resposta
              * (`from="assistant"`) alinha à esquerda e mostra, abaixo do texto, as fontes citadas no slot `citations`
@@ -2780,6 +2997,11 @@ declare module "@stencil/core" {
              * Opções via `options` (array ou JSON) ou `<option>` filhos.
              */
             "luck-select": LocalJSX.IntrinsicElements["luck-select"] & JSXBase.HTMLAttributes<HTMLLuckSelectElement>;
+            /**
+             * Linha fina que separa blocos. Decorativa por padrão (`role="none"`); com `decorative="false"` vira um
+             * separador semântico que leitores de tela anunciam.
+             */
+            "luck-separator": LocalJSX.IntrinsicElements["luck-separator"] & JSXBase.HTMLAttributes<HTMLLuckSeparatorElement>;
             /**
              * Lista de conhecimentos em sanfona (uma aberta por vez). Ícones em roxo, o sinal de conhecimento.
              */

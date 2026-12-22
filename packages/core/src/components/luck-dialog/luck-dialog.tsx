@@ -5,6 +5,9 @@ import { cx } from "../../utils/utils";
  * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
  * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
  *
+ * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+ * secundários; `bottom` é a escolha natural no celular.
+ *
  * @slot - Corpo do diálogo.
  * @slot actions - Botões de ação, alinhados à direita.
  * @part panel - O painel do diálogo.
@@ -23,7 +26,9 @@ export class LuckDialog {
   @Prop() heading?: string;
   /** Texto de apoio abaixo do título. */
   @Prop() description?: string;
-  /** Largura máxima do painel em px. */
+  /** `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior. */
+  @Prop({ reflect: true }) placement: "center" | "end" | "bottom" = "center";
+  /** Largura máxima do painel em px (no `bottom`, a largura é a da tela). */
   @Prop() width = 480;
   /** Nome acessível do botão de fechar. */
   @Prop() closeLabel = "Fechar";
@@ -107,7 +112,7 @@ export class LuckDialog {
           onCancel={this.onCancel}
           onClick={this.onClick}
         >
-          <div class="panel" part="panel" style={{ width: `min(${this.width}px, calc(100vw - 32px))` }}>
+          <div class="panel" part="panel" style={{ "--_w": `${this.width}px` }}>
             <div class="head">
               <div>
                 {this.heading && <h2 class="title">{this.heading}</h2>}

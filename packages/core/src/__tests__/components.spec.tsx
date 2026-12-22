@@ -3,12 +3,16 @@ import { LuckBadge } from "../components/luck-badge/luck-badge";
 import { LuckButton } from "../components/luck-button/luck-button";
 import { LuckCard } from "../components/luck-card/luck-card";
 import { LuckCheckbox } from "../components/luck-checkbox/luck-checkbox";
+import { LuckDialog } from "../components/luck-dialog/luck-dialog";
 import { LuckIcon } from "../components/luck-icon/luck-icon";
 import { LuckLogo } from "../components/luck-logo/luck-logo";
+import { LuckMenu } from "../components/luck-menu/luck-menu";
+import { LuckMenuItem } from "../components/luck-menu-item/luck-menu-item";
 import { LuckMessage } from "../components/luck-message/luck-message";
 import { LuckMeter } from "../components/luck-meter/luck-meter";
 import { LuckNavRail } from "../components/luck-nav-rail/luck-nav-rail";
 import { LuckSelect } from "../components/luck-select/luck-select";
+import { LuckSeparator } from "../components/luck-separator/luck-separator";
 import { LuckStat } from "../components/luck-stat/luck-stat";
 import { LuckTab } from "../components/luck-tab/luck-tab";
 import { LuckTabs } from "../components/luck-tabs/luck-tabs";
@@ -321,5 +325,57 @@ describe("luck-message", () => {
     });
     expect(page.root!.shadowRoot!.querySelector('[role="group"]')!.hasAttribute("hidden")).toBe(true);
     expect(page.root!.shadowRoot!.querySelector(".sr-only")).toBeNull();
+  });
+});
+
+describe("luck-separator", () => {
+  it("é decorativo por padrão e semântico quando pedido", async () => {
+    const page = await newSpecPage({
+      components: [LuckSeparator],
+      html: `<luck-separator></luck-separator><luck-separator decorative="false" orientation="vertical"></luck-separator>`,
+    });
+    const [a, b] = Array.from(page.body.querySelectorAll("luck-separator"));
+    expect(a.getAttribute("role")).toBe("none");
+    expect(b.getAttribute("role")).toBe("separator");
+    expect(b.getAttribute("aria-orientation")).toBe("vertical");
+  });
+});
+
+describe("luck-dialog (gaveta)", () => {
+  it("reflete o placement e repassa a largura ao painel", async () => {
+    const page = await newSpecPage({
+      components: [LuckDialog],
+      html: `<luck-dialog heading="Filtros" placement="end" width="360"></luck-dialog>`,
+    });
+    expect(page.root!.getAttribute("placement")).toBe("end");
+    expect(page.root!.shadowRoot!.querySelector(".panel")!.getAttribute("style")).toContain("--_w: 360px");
+  });
+});
+
+describe("luck-menu", () => {
+  it("fica fechado, expõe role=menu e emite luckSelect ao escolher", async () => {
+    const page = await newSpecPage({
+      components: [LuckMenu, LuckMenuItem],
+      html: `<luck-menu label="Ações"><button slot="trigger">Abrir</button>
+        <luck-menu-item value="editar">Editar</luck-menu-item>
+        <luck-menu-item value="apagar" tone="danger">Apagar</luck-menu-item></luck-menu>`,
+    });
+    const menu = page.root as HTMLLuckMenuElement;
+    const panel = menu.shadowRoot!.querySelector(".panel")!;
+    expect(panel.getAttribute("role")).toBe("menu");
+    expect(panel.hasAttribute("hidden")).toBe(true);
+    const trigger = menu.querySelector("button")!;
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    const chosen: string[] = [];
+    menu.addEventListener("luckSelect", (e) => chosen.push((e as CustomEvent).detail.value));
+    menu.open = true;
+    await page.waitForChanges();
+    expect(panel.hasAttribute("hidden")).toBe(false);
+    menu.querySelectorAll("luck-menu-item")[1].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await page.waitForChanges();
+    expect(chosen).toEqual(["apagar"]);
+    expect(menu.open).toBe(false);
   });
 });

@@ -26,7 +26,7 @@ A linguagem é a releitura **V4 · Tátil**: botões são teclas que afundam, ca
 | Formulários | `luck-input`, `luck-textarea`, `luck-select`, `luck-checkbox`, `luck-radio-group` + `luck-radio`, `luck-switch` |
 | Exibição | `luck-badge`, `luck-tag`, `luck-avatar`, `luck-card`, `luck-icon`, `luck-stat`, `luck-meter`, `luck-message` |
 | Navegação | `luck-navbar`, `luck-nav-rail`, `luck-tabs` + `luck-tab` |
-| Feedback | `luck-dialog`, `luck-toast` (+ `showToast()`), `luck-tooltip` |
+| Feedback | `luck-dialog` (também gaveta com `placement`), `luck-menu` + `luck-menu-item`, `luck-separator`, `luck-toast` (+ `showToast()`), `luck-tooltip` |
 | Marca | `luck-logo` |
 | Portfólio | `luck-project-card`, `luck-timeline`, `luck-skill-list`, `luck-social-links` |
 
