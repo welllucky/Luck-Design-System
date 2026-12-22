@@ -11,11 +11,12 @@ Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em 
 
 ## Properties
 
-| Property               | Attribute     | Description                       | Type                  | Default     |
-| ---------------------- | ------------- | --------------------------------- | --------------------- | ----------- |
-| `description`          | `description` | Explicação de uma ou duas linhas. | `string \| undefined` | `undefined` |
-| `heading` _(required)_ | `heading`     | Título curto: o que está vazio.   | `string`              | `undefined` |
-| `icon`                 | `icon`        | Ícone Lucide no topo.             | `string \| undefined` | `undefined` |
+| Property               | Attribute       | Description                                                                        | Type                    | Default     |
+| ---------------------- | --------------- | ---------------------------------------------------------------------------------- | ----------------------- | ----------- |
+| `description`          | `description`   | Explicação de uma ou duas linhas.                                                  | `string \| undefined`   | `undefined` |
+| `heading` _(required)_ | `heading`       | Título curto: o que está vazio.                                                    | `string`                | `undefined` |
+| `headingLevel`         | `heading-level` | Nível do título na hierarquia da página (2 a 6), para entrar no esboço de títulos. | `2 \| 3 \| 4 \| 5 \| 6` | `3`         |
+| `icon`                 | `icon`          | Ícone Lucide no topo.                                                              | `string \| undefined`   | `undefined` |
 
 
 ## Slots

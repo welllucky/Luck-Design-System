@@ -360,6 +360,14 @@ describe("luck-empty-state", () => {
     expect(root.querySelector("luck-icon")).toBeNull();
     expect(root.querySelector(".description")).toBeNull();
   });
+
+  it("renderiza o título como cabeçalho no nível pedido", async () => {
+    const page = await newSpecPage({
+      components: [LuckEmptyState],
+      html: `<luck-empty-state heading="Vazio" heading-level="2"></luck-empty-state>`,
+    });
+    expect(page.root!.shadowRoot!.querySelector("h2.heading")!.textContent).toBe("Vazio");
+  });
 });
 
 describe("luck-animated-number", () => {
