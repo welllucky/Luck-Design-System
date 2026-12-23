@@ -1,3 +1,9 @@
+## 0.1.8 (2026-12-23)
+
+### 🩹 Fixes
+
+- um clique só por ativação pelo label da página ([2db63c2](https://github.com/welllucky/Luck-Design-System/commit/2db63c2))
+
 ## 0.1.7 (2026-12-23)
 
 ### 🚀 Features
