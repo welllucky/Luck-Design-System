@@ -212,3 +212,39 @@ export const FormularioNativo: Story = {
     });
   },
 };
+
+export const RotuloDaPagina: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Um `<label>` da página (com `for` ou envolvendo o campo) alterna o controle e dá nome a ele.",
+      },
+    },
+  },
+  render: () => html`
+    <div class="sb-stack">
+      <label for="sb-email">E-mail</label><luck-switch id="sb-email"></luck-switch>
+      <label><span style="display:block">Separar contas</span><span style="display:block">No dia do salário</span>
+        <luck-checkbox></luck-checkbox></label>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const [sw] = await readyAll<HTMLLuckSwitchElement>(canvasElement, "luck-switch");
+    const [box] = await readyAll<HTMLLuckCheckboxElement>(canvasElement, "luck-checkbox");
+    let cliques = 0;
+    const contar = () => cliques++;
+    canvasElement.addEventListener("click", contar);
+    const [de, envolvente] = Array.from(canvasElement.querySelectorAll("label"));
+    // Clique nativo: o user-event simula o label por conta própria e ativa o campo duas vezes.
+    de!.click();
+    await waitFor(() => expect(sw!.checked).toBe(true));
+    envolvente!.querySelector("span")!.click();
+    await waitFor(() => expect(box!.checked).toBe(true));
+    canvasElement.removeEventListener("click", contar);
+    // Um clique do próprio label e um do controle por ativação; o repasse pelo host não sobe.
+    await expect(cliques).toBe(4);
+    await waitFor(() =>
+      expect(part(box!, "input").getAttribute("aria-label")).toBe("Separar contas No dia do salário"),
+    );
+  },
+};

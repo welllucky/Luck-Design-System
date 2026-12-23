@@ -404,20 +404,24 @@ grupo("rótulo da página", () => {
   it("clicar no label (for ou envolvente) alterna uma vez e nomeia o controle", async () => {
     const root = await mount(`
       <label for="pular">Não conta</label><luck-switch id="pular"></luck-switch>
-      <label><luck-checkbox></luck-checkbox> Separar contas</label>`);
+      <label><span style="display:block">Separar contas</span><span style="display:block">No dia do salário</span><luck-checkbox></luck-checkbox></label>`);
+    let cliques = 0;
+    root.addEventListener("click", () => cliques++);
     const [de, envolvente] = Array.from(root.querySelectorAll("label"));
     const sw = root.querySelector<HTMLLuckSwitchElement>("luck-switch")!;
     const box = root.querySelector<HTMLLuckCheckboxElement>("luck-checkbox")!;
     await userEvent.click(de!);
     await expect.poll(() => sw.checked).toBe(true);
-    await userEvent.click(envolvente!, { position: { x: 60, y: 10 } });
+    await userEvent.click(envolvente!.querySelector("span")!);
     await expect.poll(() => box.checked).toBe(true);
+    // Em cada ativação sobem o clique do label e o do controle; o repasse pelo host não.
+    expect(cliques).toBe(4);
     await userEvent.click(part(box, ".box"));
     await expect.poll(() => box.checked).toBe(false);
     await userEvent.click(part(sw, "[role=switch]"));
     await expect.poll(() => sw.checked).toBe(false);
     await expect.poll(() => part(sw, "[role=switch]").getAttribute("aria-label")).toBe("Não conta");
-    await expect.poll(() => part(box, "input").getAttribute("aria-label")).toBe("Separar contas");
+    await expect.poll(() => part(box, "input").getAttribute("aria-label")).toBe("Separar contas No dia do salário");
   });
 });
 
