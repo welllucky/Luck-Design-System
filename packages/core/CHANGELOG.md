@@ -1,3 +1,9 @@
+## 0.1.6 (2026-12-23)
+
+### 🚀 Features
+
+- rótulo da página no checkbox e no switch, e CSS de rolagem à parte ([5909d3b](https://github.com/welllucky/Luck-Design-System/commit/5909d3b))
+
 ## 0.1.5 (2026-12-23)
 
 ### 🚀 Features
