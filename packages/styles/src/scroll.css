@@ -1,0 +1,7 @@
+/* Rolagem com barra fina e discreta (substitui o ScrollArea de bibliotecas de componentes) */
+.luck-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong, var(--border)) transparent;
+  overscroll-behavior: contain;
+}

@@ -147,6 +147,17 @@ describe("luck-checkbox", () => {
   });
 });
 
+describe("rótulo externo", () => {
+  it("usa o aria-label do host como nome do controle", async () => {
+    const page = await newSpecPage({
+      components: [LuckCheckbox],
+      html: `<luck-checkbox aria-label="Separar contas"></luck-checkbox>`,
+    });
+    await page.waitForChanges();
+    expect(page.root!.shadowRoot!.querySelector("input")!.getAttribute("aria-label")).toBe("Separar contas");
+  });
+});
+
 describe("luck-tabs", () => {
   const html = `<luck-tabs>
     <luck-tab value="a" label="Frentes">A</luck-tab>
