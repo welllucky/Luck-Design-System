@@ -38,3 +38,15 @@ export function syncValidity(
 export function setFormValue(internals: ElementInternals | undefined, value: string | null) {
   if (typeof internals?.setFormValue === "function") internals.setFormValue(value);
 }
+
+/**
+ * Nome dado de fora ao campo (`aria-label` no host ou `<label for>`/envolvente), para repassar ao controle
+ * interno: o Shadow DOM não deixa o rótulo da página nomeá-lo sozinho.
+ */
+export function externalName(internals: ElementInternals | undefined, host: HTMLElement): string | undefined {
+  const text = Array.from(internals?.labels ?? [])
+    .map((l) => l.textContent?.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join(" ");
+  return host.getAttribute("aria-label") || text || undefined;
+}

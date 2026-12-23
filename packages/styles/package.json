@@ -27,6 +27,7 @@
     "./global.css": "./dist/global.css",
     "./base.css": "./dist/base.css",
     "./fonts.css": "./dist/fonts.css",
+    "./scroll.css": "./dist/scroll.css",
     "./fonts/*": "./dist/fonts/*",
     "./package.json": "./package.json"
   },

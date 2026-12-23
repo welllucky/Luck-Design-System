@@ -1,5 +1,17 @@
-import { AttachInternals, Component, Event, type EventEmitter, Host, h, Method, Prop, Watch } from "@stencil/core";
-import { setFormValue } from "../../utils/field";
+import {
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Host,
+  h,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from "@stencil/core";
+import { externalName, setFormValue } from "../../utils/field";
 
 /**
  * Caixa de seleção tátil: o ✓ é desenhado ao marcar.
@@ -14,6 +26,10 @@ import { setFormValue } from "../../utils/field";
 })
 export class LuckCheckbox {
   @AttachInternals() internals!: ElementInternals;
+  @Element() el!: HTMLElement;
+
+  /** Nome vindo de fora, quando o componente não tem rótulo próprio. */
+  @State() outerName?: string;
 
   @Prop() label?: string;
   @Prop({ mutable: true, reflect: true }) checked = false;
@@ -33,6 +49,7 @@ export class LuckCheckbox {
   }
 
   componentDidLoad() {
+    if (!this.label && !this.el.textContent?.trim()) this.outerName = externalName(this.internals, this.el);
     this.sync();
   }
 
@@ -68,13 +85,19 @@ export class LuckCheckbox {
     this.luckChange.emit({ checked: this.checked });
   };
 
+  /** Clique em um `<label>` da página chega ao host, não ao controle. */
+  private onHostClick = (e: MouseEvent) => {
+    if (e.composedPath?.()[0] === this.el) this.control?.click();
+  };
+
   render() {
     return (
-      <Host>
+      <Host onClick={this.onHostClick}>
         <label class="check">
           <input
             ref={(el) => (this.control = el)}
             type="checkbox"
+            aria-label={this.outerName}
             checked={this.checked}
             disabled={this.disabled}
             required={this.required}

@@ -37,9 +37,11 @@ const fonts = [
   await fontFaces("@fontsource-variable/jetbrains-mono"),
 ].join("\n\n");
 const tokens = await readFile(require.resolve("@welllucky/luck-tokens/tokens.css"), "utf8");
-const base = await readFile(new URL("../src/base.css", import.meta.url), "utf8");
+const scroll = await readFile(new URL("../src/scroll.css", import.meta.url), "utf8");
+const base = `${await readFile(new URL("../src/base.css", import.meta.url), "utf8")}\n${scroll}`;
 
 await writeFile(new URL("fonts.css", dist), `${HEADER}${fonts}\n`);
 await writeFile(new URL("base.css", dist), HEADER + base);
+await writeFile(new URL("scroll.css", dist), HEADER + scroll);
 await writeFile(new URL("global.css", dist), `${HEADER}${fonts}\n\n${tokens}\n${base}`);
-console.log("@welllucky/luck-styles: global.css, base.css, fonts.css");
+console.log("@welllucky/luck-styles: global.css, base.css, fonts.css, scroll.css");

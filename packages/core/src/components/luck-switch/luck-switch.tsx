@@ -1,5 +1,17 @@
-import { AttachInternals, Component, Event, type EventEmitter, Host, h, Method, Prop, Watch } from "@stencil/core";
-import { setFormValue } from "../../utils/field";
+import {
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  type EventEmitter,
+  Host,
+  h,
+  Method,
+  Prop,
+  State,
+  Watch,
+} from "@stencil/core";
+import { externalName, setFormValue } from "../../utils/field";
 
 /**
  * Interruptor: trilho rebaixado e polegar que estica ao pressionar.
@@ -14,6 +26,10 @@ import { setFormValue } from "../../utils/field";
 })
 export class LuckSwitch {
   @AttachInternals() internals!: ElementInternals;
+  @Element() el!: HTMLElement;
+
+  /** Nome vindo de fora, quando o componente não tem rótulo próprio. */
+  @State() outerName?: string;
 
   @Prop() label?: string;
   @Prop({ mutable: true, reflect: true }) checked = false;
@@ -31,6 +47,7 @@ export class LuckSwitch {
   }
 
   componentDidLoad() {
+    if (!this.label && !this.el.textContent?.trim()) this.outerName = externalName(this.internals, this.el);
     this.sync();
   }
 
@@ -58,9 +75,14 @@ export class LuckSwitch {
     this.luckChange.emit({ checked: this.checked });
   };
 
+  /** Clique em um `<label>` da página chega ao host, não ao controle. */
+  private onHostClick = (e: MouseEvent) => {
+    if (e.composedPath?.()[0] === this.el) this.control?.click();
+  };
+
   render() {
     return (
-      <Host>
+      <Host onClick={this.onHostClick}>
         <div class="switch">
           <button
             ref={(el) => (this.control = el)}
@@ -69,7 +91,8 @@ export class LuckSwitch {
             role="switch"
             class="track"
             aria-checked={String(this.checked)}
-            aria-labelledby="label"
+            aria-labelledby={this.outerName ? undefined : "label"}
+            aria-label={this.outerName}
             disabled={this.disabled}
             onClick={this.toggle}
           >
