@@ -210,6 +210,18 @@ describe("luck-select", () => {
     expect(options.length).toBe(2);
     expect(page.root!.value).toBe("Y");
   });
+
+  it("sem label vira compacto, nomeado pela página, e invalid marca o controle", async () => {
+    const page = await newSpecPage({
+      components: [LuckSelect],
+      html: `<luck-select aria-label="Tipo" options='["X","Y"]' invalid></luck-select>`,
+    });
+    const shadow = page.root!.shadowRoot!;
+    expect(shadow.querySelector("label")).toBe(null);
+    expect(shadow.querySelector(".field")!.className).toContain("is-bare");
+    expect(shadow.querySelector("select")!.getAttribute("aria-label")).toBe("Tipo");
+    expect(shadow.querySelector("select")!.getAttribute("aria-invalid")).toBe("true");
+  });
 });
 
 describe("luck-nav-rail", () => {
@@ -445,7 +457,25 @@ describe("luck-dialog (gaveta)", () => {
   });
 });
 
+describe("luck-dialog (gaveta pela esquerda)", () => {
+  it('reflete placement="start"', async () => {
+    const page = await newSpecPage({
+      components: [LuckDialog],
+      html: `<luck-dialog heading="Menu" placement="start"></luck-dialog>`,
+    });
+    expect(page.root!.getAttribute("placement")).toBe("start");
+  });
+});
+
 describe("luck-menu", () => {
+  it('abre para baixo por padrão e reflete side="top"', async () => {
+    const page = await newSpecPage({ components: [LuckMenu], html: `<luck-menu></luck-menu>` });
+    expect(page.root!.getAttribute("side")).toBe("bottom");
+    (page.root as HTMLLuckMenuElement).side = "top";
+    await page.waitForChanges();
+    expect(page.root!.getAttribute("side")).toBe("top");
+  });
+
   it("fica fechado, expõe role=menu e emite luckSelect ao escolher", async () => {
     const page = await newSpecPage({
       components: [LuckMenu, LuckMenuItem],

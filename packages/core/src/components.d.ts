@@ -239,7 +239,7 @@ export namespace Components {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
-     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * Com `placement="start"`, `"end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
      * secundários; `bottom` é a escolha natural no celular.
      */
     interface LuckDialog {
@@ -271,10 +271,10 @@ export namespace Components {
          */
         "persistent": boolean;
         /**
-          * `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior.
+          * `center` é o diálogo clássico; `start` e `end` são gavetas laterais (esquerda e direita); `bottom` é uma gaveta inferior.
           * @default "center"
          */
-        "placement": "center" | "end" | "bottom";
+        "placement": "center" | "start" | "end" | "bottom";
         /**
           * Abre o diálogo.
          */
@@ -509,6 +509,11 @@ export namespace Components {
           * Abre o menu e foca o primeiro item.
          */
         "show": () => Promise<void>;
+        /**
+          * Abre para baixo (padrão) ou para cima, quando o gatilho fica no rodapé da tela ou de uma barra lateral.
+          * @default "bottom"
+         */
+        "side": "bottom" | "top";
     }
     /**
      * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
@@ -750,6 +755,8 @@ export namespace Components {
     }
     /**
      * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
+     * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
+     * `aria-label` da página.
      * Opções via `options` (array ou JSON) ou `<option>` filhos.
      */
     interface LuckSelect {
@@ -760,7 +767,15 @@ export namespace Components {
         "error"?: string;
         "hint"?: string;
         "icon"?: string;
-        "label": string;
+        /**
+          * Marca o campo como inválido sem mostrar mensagem (quando a tela mostra o erro por fora).
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Rótulo interno. Omita quando a tela já tem o seu próprio rótulo.
+         */
+        "label"?: string;
         "name"?: string;
         /**
           * `["A","B"]` ou `[{ value, label, disabled? }]`. Também aceita JSON no atributo.
@@ -1197,7 +1212,7 @@ declare global {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
-     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * Com `placement="start"`, `"end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
      * secundários; `bottom` é a escolha natural no celular.
      */
     interface HTMLLuckDialogElement extends Components.LuckDialog, HTMLStencilElement {
@@ -1458,6 +1473,8 @@ declare global {
     }
     /**
      * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
+     * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
+     * `aria-label` da página.
      * Opções via `options` (array ou JSON) ou `<option>` filhos.
      */
     interface HTMLLuckSelectElement extends Components.LuckSelect, HTMLStencilElement {
@@ -1942,7 +1959,7 @@ declare namespace LocalJSX {
     /**
      * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
      * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
-     * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+     * Com `placement="start"`, `"end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
      * secundários; `bottom` é a escolha natural no celular.
      */
     interface LuckDialog {
@@ -1974,10 +1991,10 @@ declare namespace LocalJSX {
          */
         "persistent"?: boolean;
         /**
-          * `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior.
+          * `center` é o diálogo clássico; `start` e `end` são gavetas laterais (esquerda e direita); `bottom` é uma gaveta inferior.
           * @default "center"
          */
-        "placement"?: "center" | "end" | "bottom";
+        "placement"?: "center" | "start" | "end" | "bottom";
         /**
           * Largura máxima do painel em px (no `bottom`, a largura é a da tela).
           * @default 480
@@ -2220,6 +2237,11 @@ declare namespace LocalJSX {
           * @default false
          */
         "open"?: boolean;
+        /**
+          * Abre para baixo (padrão) ou para cima, quando o gatilho fica no rodapé da tela ou de uma barra lateral.
+          * @default "bottom"
+         */
+        "side"?: "bottom" | "top";
     }
     /**
      * Item de um `luck-menu`. O menu escuta o clique e emite `luckSelect` com o `value` do item.
@@ -2489,6 +2511,8 @@ declare namespace LocalJSX {
     }
     /**
      * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
+     * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
+     * `aria-label` da página.
      * Opções via `options` (array ou JSON) ou `<option>` filhos.
      */
     interface LuckSelect {
@@ -2503,7 +2527,15 @@ declare namespace LocalJSX {
         "form"?: string;
         "hint"?: string;
         "icon"?: string;
-        "label": string;
+        /**
+          * Marca o campo como inválido sem mostrar mensagem (quando a tela mostra o erro por fora).
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Rótulo interno. Omita quando a tela já tem o seu próprio rótulo.
+         */
+        "label"?: string;
         "name"?: string;
         "onLuckBlur"?: (event: LuckSelectCustomEvent<void>) => void;
         /**
@@ -2860,7 +2892,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "heading": string;
         "description": string;
-        "placement": "center" | "end" | "bottom";
+        "placement": "center" | "start" | "end" | "bottom";
         "width": number;
         "closeLabel": string;
         "persistent": boolean;
@@ -2925,6 +2957,7 @@ declare namespace LocalJSX {
     interface LuckMenuAttributes {
         "open": boolean;
         "align": "start" | "end";
+        "side": "bottom" | "top";
         "label": string;
     }
     interface LuckMenuItemAttributes {
@@ -2994,6 +3027,7 @@ declare namespace LocalJSX {
     }
     interface LuckSelectAttributes {
         "label": string;
+        "invalid": boolean;
         "options": SelectOption[] | string;
         "value": string;
         "placeholder": string;
@@ -3100,7 +3134,7 @@ declare namespace LocalJSX {
         "luck-project-card": Omit<LuckProjectCard, keyof LuckProjectCardAttributes> & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes]?: LuckProjectCard[K] } & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes as `attr:${K}`]?: LuckProjectCardAttributes[K] } & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes as `prop:${K}`]?: LuckProjectCard[K] } & OneOf<"heading", LuckProjectCard["heading"], LuckProjectCardAttributes["heading"]>;
         "luck-radio": Omit<LuckRadio, keyof LuckRadioAttributes> & { [K in keyof LuckRadio & keyof LuckRadioAttributes]?: LuckRadio[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `attr:${K}`]?: LuckRadioAttributes[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `prop:${K}`]?: LuckRadio[K] } & OneOf<"value", LuckRadio["value"], LuckRadioAttributes["value"]>;
         "luck-radio-group": Omit<LuckRadioGroup, keyof LuckRadioGroupAttributes> & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes]?: LuckRadioGroup[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `attr:${K}`]?: LuckRadioGroupAttributes[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `prop:${K}`]?: LuckRadioGroup[K] };
-        "luck-select": Omit<LuckSelect, keyof LuckSelectAttributes> & { [K in keyof LuckSelect & keyof LuckSelectAttributes]?: LuckSelect[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `attr:${K}`]?: LuckSelectAttributes[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `prop:${K}`]?: LuckSelect[K] } & OneOf<"label", LuckSelect["label"], LuckSelectAttributes["label"]>;
+        "luck-select": Omit<LuckSelect, keyof LuckSelectAttributes> & { [K in keyof LuckSelect & keyof LuckSelectAttributes]?: LuckSelect[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `attr:${K}`]?: LuckSelectAttributes[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `prop:${K}`]?: LuckSelect[K] };
         "luck-separator": Omit<LuckSeparator, keyof LuckSeparatorAttributes> & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes]?: LuckSeparator[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `attr:${K}`]?: LuckSeparatorAttributes[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `prop:${K}`]?: LuckSeparator[K] };
         "luck-skeleton": Omit<LuckSkeleton, keyof LuckSkeletonAttributes> & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes]?: LuckSkeleton[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `attr:${K}`]?: LuckSkeletonAttributes[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `prop:${K}`]?: LuckSkeleton[K] };
         "luck-skill-list": Omit<LuckSkillList, keyof LuckSkillListAttributes> & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes]?: LuckSkillList[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `attr:${K}`]?: LuckSkillListAttributes[K] } & { [K in keyof LuckSkillList & keyof LuckSkillListAttributes as `prop:${K}`]?: LuckSkillList[K] };
@@ -3152,7 +3186,7 @@ declare module "@stencil/core" {
             /**
              * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
              * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
-             * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+             * Com `placement="start"`, `"end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
              * secundários; `bottom` é a escolha natural no celular.
              */
             "luck-dialog": LocalJSX.IntrinsicElements["luck-dialog"] & JSXBase.HTMLAttributes<HTMLLuckDialogElement>;
@@ -3232,6 +3266,8 @@ declare module "@stencil/core" {
             "luck-radio-group": LocalJSX.IntrinsicElements["luck-radio-group"] & JSXBase.HTMLAttributes<HTMLLuckRadioGroupElement>;
             /**
              * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
+             * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
+             * `aria-label` da página.
              * Opções via `options` (array ou JSON) ou `<option>` filhos.
              */
             "luck-select": LocalJSX.IntrinsicElements["luck-select"] & JSXBase.HTMLAttributes<HTMLLuckSelectElement>;

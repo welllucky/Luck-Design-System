@@ -11,7 +11,7 @@ import {
   State,
   Watch,
 } from "@stencil/core";
-import { setFormValue, syncValidity } from "../../utils/field";
+import { externalName, setFormValue, syncValidity } from "../../utils/field";
 import { childrenByTag, cx, parseList } from "../../utils/utils";
 
 /** Valor de uma <option> pela especificação HTML: atributo `value` ou, sem ele, o texto. */
@@ -21,6 +21,8 @@ export type SelectOption = string | { value: string; label: string; disabled?: b
 
 /**
  * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
+ * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
+ * `aria-label` da página.
  * Opções via `options` (array ou JSON) ou `<option>` filhos.
  *
  * @part control - O `<select>` interno.
@@ -35,7 +37,10 @@ export class LuckSelect {
   @Element() el!: HTMLLuckSelectElement;
   @AttachInternals() internals!: ElementInternals;
 
-  @Prop() label!: string;
+  /** Rótulo interno. Omita quando a tela já tem o seu próprio rótulo. */
+  @Prop() label?: string;
+  /** Marca o campo como inválido sem mostrar mensagem (quando a tela mostra o erro por fora). */
+  @Prop() invalid = false;
   /** `["A","B"]` ou `[{ value, label, disabled? }]`. Também aceita JSON no atributo. */
   @Prop() options: SelectOption[] | string = [];
   @Prop({ mutable: true }) value = "";
@@ -54,6 +59,7 @@ export class LuckSelect {
   @Event() luckBlur!: EventEmitter<void>;
 
   @State() slotted: SelectOption[] = [];
+  @State() outerName?: string;
 
   private control?: HTMLSelectElement;
   private initial = "";
@@ -69,7 +75,13 @@ export class LuckSelect {
   }
 
   componentDidLoad() {
+    if (!this.label) this.outerName = externalName(this.internals, this.el);
     this.syncForm();
+  }
+
+  /** As opções podem chegar depois do valor (lista carregada da API): reaplica a escolha. */
+  componentDidRender() {
+    if (this.control && this.value && this.control.value !== this.value) this.control.value = this.value;
   }
 
   private readSlotted() {
@@ -110,9 +122,19 @@ export class LuckSelect {
       typeof o === "string" ? { value: o, label: o, disabled: false } : o,
     );
     const msg = this.error || this.hint;
+    const bare = !this.label;
+    const invalid = !!this.error || this.invalid;
     return (
       <Host>
-        <div class={cx("field", "is-floating", this.error && "is-error", this.icon && "has-icon", msg && "has-msg")}>
+        <div
+          class={cx(
+            "field",
+            bare ? "is-bare" : "is-floating",
+            invalid && "is-error",
+            this.icon && "has-icon",
+            msg && "has-msg",
+          )}
+        >
           <div class="box">
             {this.icon && <luck-icon class="icon" name={this.icon} size={16} />}
             <select
@@ -123,7 +145,8 @@ export class LuckSelect {
               name={this.name}
               disabled={this.disabled}
               required={this.required}
-              aria-invalid={this.error ? "true" : undefined}
+              aria-label={bare ? this.outerName : undefined}
+              aria-invalid={invalid ? "true" : undefined}
               aria-describedby={msg ? "msg" : undefined}
               onChange={this.onChange}
               onFocus={() => this.luckFocus.emit()}
@@ -140,9 +163,11 @@ export class LuckSelect {
                 </option>
               ))}
             </select>
-            <label htmlFor="control" class="label">
-              {this.label}
-            </label>
+            {!bare && (
+              <label htmlFor="control" class="label">
+                {this.label}
+              </label>
+            )}
             <luck-icon class="chevron" name="chevron-down" size={16} />
           </div>
           <div class="msg" id="msg" aria-live="polite">

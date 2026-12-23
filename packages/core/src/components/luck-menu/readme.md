@@ -12,11 +12,12 @@ gatilho; clique fora fecha. A escolha emite `luckSelect` com o `value` do `luck-
 
 ## Properties
 
-| Property | Attribute | Description                                | Type                  | Default     |
-| -------- | --------- | ------------------------------------------ | --------------------- | ----------- |
-| `align`  | `align`   | Lado em que o painel se alinha ao gatilho. | `"end" \| "start"`    | `"start"`   |
-| `label`  | `label`   | Nome acessível do menu.                    | `string \| undefined` | `undefined` |
-| `open`   | `open`    |                                            | `boolean`             | `false`     |
+| Property | Attribute | Description                                                                                             | Type                  | Default     |
+| -------- | --------- | ------------------------------------------------------------------------------------------------------- | --------------------- | ----------- |
+| `align`  | `align`   | Lado em que o painel se alinha ao gatilho.                                                              | `"end" \| "start"`    | `"start"`   |
+| `label`  | `label`   | Nome acessível do menu.                                                                                 | `string \| undefined` | `undefined` |
+| `open`   | `open`    |                                                                                                         | `boolean`             | `false`     |
+| `side`   | `side`    | Abre para baixo (padrão) ou para cima, quando o gatilho fica no rodapé da tela ou de uma barra lateral. | `"bottom" \| "top"`   | `"bottom"`  |
 
 
 ## Events

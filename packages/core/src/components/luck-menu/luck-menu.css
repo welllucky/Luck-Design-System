@@ -31,6 +31,17 @@
   transform-origin: top right;
 }
 
+:host([side="top"]) .panel {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--space-1));
+  transform-origin: bottom left;
+  animation-name: luck-menu-in-up;
+}
+
+:host([side="top"][align="end"]) .panel {
+  transform-origin: bottom right;
+}
+
 .panel[hidden] {
   display: none;
 }
@@ -39,5 +50,12 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes luck-menu-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
   }
 }

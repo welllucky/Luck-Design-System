@@ -248,3 +248,29 @@ export const RotuloDaPagina: Story = {
     );
   },
 };
+
+export const SelectCompacto: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Sem `label`, o select tem a altura de `.luck-input` e usa o rótulo da página. `invalid` pinta a borda.",
+      },
+    },
+  },
+  render: () => html`
+    <div class="sb-stack">
+      <label for="sb-tipo">Tipo de lançamento</label>
+      <luck-select id="sb-tipo" options='["Entrada","Saída"]' value="Saída"></luck-select>
+      <luck-select aria-label="Categoria" placeholder="Selecione" options='["Casa","Mercado"]' invalid></luck-select>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const [tipo, categoria] = await readyAll<HTMLLuckSelectElement>(canvasElement, "luck-select");
+    await waitFor(() => expect(part(tipo!, "select")).toHaveAccessibleName("Tipo de lançamento"));
+    await expect(part(categoria!, "select")).toHaveAttribute("aria-invalid", "true");
+    await expect(Math.round(part(tipo!, "select").getBoundingClientRect().height)).toBe(40);
+    const chosen = listen<{ value: string }>(tipo!, "luckChange");
+    await userEvent.selectOptions(part<HTMLSelectElement>(tipo!, "select"), "Entrada");
+    await expect(chosen.at(-1)?.detail.value).toBe("Entrada");
+  },
+};

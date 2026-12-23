@@ -241,3 +241,56 @@ export const Menu: Story = {
     });
   },
 };
+
+export const GavetaEsquerda: Story = {
+  parameters: {
+    docs: {
+      description: { story: '`placement="start"`: gaveta pela esquerda, o lugar do menu principal no celular.' },
+    },
+  },
+  render: () => html`
+    <luck-button @click=${() => ((document.getElementById("demo-start") as HTMLLuckDialogElement).open = true)}>
+      Abrir menu
+    </luck-button>
+    <luck-dialog id="demo-start" heading="Navegação" placement="start" width="288">
+      <a class="luck-btn luck-btn--secondary" href="#inicio">Início</a>
+    </luck-dialog>
+  `,
+  play: async ({ canvasElement }) => {
+    const trigger = await ready<HTMLLuckButtonElement>(canvasElement, "luck-button");
+    const dialog = await ready<HTMLLuckDialogElement>(canvasElement, "luck-dialog");
+    await userEvent.click(part(trigger, "button"));
+    await waitFor(() => expect(part<HTMLDialogElement>(dialog, "dialog").open).toBe(true));
+    await waitFor(() => expect(Math.round(part(dialog, ".panel").getBoundingClientRect().left)).toBe(0));
+    await dialog.hide();
+  },
+};
+
+export const MenuParaCima: Story = {
+  parameters: {
+    docs: {
+      description: { story: '`side="top"`: para gatilhos no rodapé, como a conta no fim de uma barra lateral.' },
+    },
+  },
+  render: () => html`
+    <div style="padding-top:160px">
+      <luck-menu label="Conta" side="top">
+        <luck-button slot="trigger" variant="secondary">Minha conta</luck-button>
+        <luck-menu-item value="perfil">Perfil</luck-menu-item>
+        <luck-menu-item value="sair" tone="danger">Sair</luck-menu-item>
+      </luck-menu>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const menu = await ready<HTMLLuckMenuElement>(canvasElement, "luck-menu");
+    const trigger = canvasElement.querySelector("luck-button")!;
+    await userEvent.click(part(trigger, "button"));
+    await waitFor(() => expect(menu.open).toBe(true));
+    await waitFor(() =>
+      expect(part(menu, ".panel").getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        trigger.getBoundingClientRect().top,
+      ),
+    );
+    await menu.hide();
+  },
+};
