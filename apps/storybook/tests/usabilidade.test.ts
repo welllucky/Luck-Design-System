@@ -420,3 +420,33 @@ grupo("rótulo da página", () => {
     await expect.poll(() => part(box, "input").getAttribute("aria-label")).toBe("Separar contas");
   });
 });
+
+grupo("classes para elementos nativos", () => {
+  const NATIVOS = `
+    <button type="button" class="luck-btn">Salvar</button>
+    <a class="luck-btn luck-btn--secondary" href="#x">Abrir</a>
+    <button type="button" class="luck-btn luck-btn--danger luck-btn--icon luck-btn--xs" aria-label="Excluir">x</button>
+    <label>Nome <input class="luck-input" /></label>
+    <label>Tipo <select class="luck-input"><option>Um</option></select></label>
+    <div class="luck-card"><span class="luck-badge luck-badge--accent">Aberta</span></div>`;
+
+  it("Tab percorre na ordem, com foco visível e alvo de toque mínimo", async () => {
+    const root = await mount(NATIVOS);
+    await commands.emulateReducedMotion(true);
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>(".luck-btn, .luck-input"))) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(el);
+      expect(getComputedStyle(el).outlineStyle).toBe("solid");
+      const box = el.getBoundingClientRect();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  for (const theme of ["dark", "light"] as const) {
+    it(`sem violações WCAG no tema ${theme}`, async () => {
+      const root = await mount(NATIVOS, theme);
+      await commands.emulateReducedMotion(true);
+      expect(await axeViolations(root)).toEqual([]);
+    });
+  }
+});

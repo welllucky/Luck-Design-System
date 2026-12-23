@@ -1,0 +1,254 @@
+/*
+ * Classes para elementos nativos, com o mesmo visual dos componentes `<luck-*>`.
+ * Use quando o elemento precisa continuar nativo: link do roteador, campo registrado numa lib de
+ * formulário, `<select>` do sistema. Importe junto com os tokens.
+ */
+
+/* Botão tecla (espelha styles/key.css do core) */
+.luck-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-key-accent);
+  transition:
+    transform var(--d-fast) var(--ease-spring),
+    box-shadow var(--d-fast) var(--ease-spring),
+    background var(--d-fast),
+    filter var(--d-fast),
+    color var(--d-fast);
+}
+
+.luck-btn:hover {
+  color: var(--on-accent);
+  filter: brightness(1.07);
+}
+
+.luck-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--accent-key);
+  transition-duration: var(--d-press);
+}
+
+.luck-btn--secondary,
+.luck-btn--secondary:hover {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--fg);
+  box-shadow: var(--shadow-key);
+}
+
+.luck-btn--secondary:active,
+.luck-btn--danger:active {
+  box-shadow: var(--shadow-pressed);
+}
+
+.luck-btn--danger,
+.luck-btn--danger:hover {
+  background: color-mix(in oklch, var(--danger) 14%, var(--surface-2));
+  border-color: color-mix(in oklch, var(--danger) 45%, transparent);
+  color: var(--danger);
+  box-shadow: var(--shadow-key);
+}
+
+.luck-btn--ghost,
+.luck-btn--ghost:hover,
+.luck-btn--ghost:active,
+.luck-btn--link,
+.luck-btn--link:hover,
+.luck-btn--link:active {
+  background: transparent;
+  color: var(--fg-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+.luck-btn--ghost:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.luck-btn--ghost:active {
+  transform: translateY(1px);
+}
+
+.luck-btn--link,
+.luck-btn--link:hover,
+.luck-btn--link:active {
+  color: var(--accent-text);
+}
+
+.luck-btn--link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.luck-btn--xs {
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: var(--text-xs);
+}
+
+.luck-btn--sm {
+  height: 34px;
+  padding: 0 12px;
+  font-size: var(--text-xs);
+}
+
+.luck-btn--lg {
+  height: 48px;
+  padding: 0 22px;
+}
+
+.luck-btn--icon {
+  width: 40px;
+  padding: 0;
+}
+
+.luck-btn--icon.luck-btn--xs {
+  width: 24px;
+}
+
+.luck-btn--icon.luck-btn--sm {
+  width: 34px;
+}
+
+.luck-btn--icon.luck-btn--lg {
+  width: 48px;
+}
+
+.luck-btn:disabled,
+.luck-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
+/* Campo rebaixado (poço), com o rótulo fora. Vale para input, textarea, select e gatilhos de seleção. */
+.luck-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--well);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  /* 16px no celular: abaixo disso o iOS dá zoom ao focar. */
+  font-size: 16px;
+  box-shadow: var(--shadow-well);
+  transition:
+    box-shadow var(--d-base) var(--ease-emphasized),
+    border-color var(--d-base);
+}
+
+@media (min-width: 768px) {
+  .luck-input {
+    font-size: var(--text-sm);
+  }
+}
+
+textarea.luck-input {
+  height: auto;
+  min-height: 80px;
+  padding-block: 8px;
+}
+
+.luck-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.luck-input:focus-visible {
+  outline: 2px solid var(--interactive);
+  outline-offset: 0;
+}
+
+.luck-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.luck-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Superfície elevada */
+.luck-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--fg);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Selo curto de status (espelha luck-badge) */
+.luck-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.luck-badge--sm {
+  height: 20px;
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.luck-badge--accent {
+  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  border-color: color-mix(in oklch, var(--accent) 35%, transparent);
+  color: var(--accent-text);
+}
+
+.luck-badge--danger {
+  background: color-mix(in oklch, var(--danger) 12%, transparent);
+  border-color: color-mix(in oklch, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+
+.luck-btn:focus-visible {
+  outline: 2px solid var(--interactive);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luck-btn,
+  .luck-input {
+    transition: none;
+  }
+}
