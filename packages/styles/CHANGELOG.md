@@ -1,3 +1,13 @@
+## 0.1.5 (2026-12-23)
+
+### 🚀 Features
+
+- luck-segmented e utilitário luck-caption ([d9db72a](https://github.com/welllucky/Luck-Design-System/commit/d9db72a))
+
+### ❤️ Thank You
+
+- Wellington Braga
+
 ## 0.1.4 (2026-12-23)
 
 ### 🚀 Features

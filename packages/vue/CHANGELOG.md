@@ -1,3 +1,13 @@
+## 0.1.10 (2026-12-23)
+
+### 🚀 Features
+
+- luck-segmented e utilitário luck-caption ([d9db72a](https://github.com/welllucky/Luck-Design-System/commit/d9db72a))
+
+### ❤️ Thank You
+
+- Wellington Braga
+
 ## 0.1.9 (2026-12-23)
 
 This was a version bump only for @welllucky/luck-vue to align it with other projects, there were no code changes.
