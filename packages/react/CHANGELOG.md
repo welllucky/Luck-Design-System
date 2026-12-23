@@ -1,3 +1,9 @@
+## 0.1.7 (2026-12-23)
+
+### 🚀 Features
+
+- classes CSS do Luck para elementos nativos ([1a3b2db](https://github.com/welllucky/Luck-Design-System/commit/1a3b2db))
+
 ## 0.1.6 (2026-12-23)
 
 This was a version bump only for @welllucky/luck-react to align it with other projects, there were no code changes.
