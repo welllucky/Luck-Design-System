@@ -1,3 +1,9 @@
+## 0.1.9 (2026-12-23)
+
+### 🚀 Features
+
+- gaveta pela esquerda, menu para cima e select compacto ([e5c4a85](https://github.com/welllucky/Luck-Design-System/commit/e5c4a85))
+
 ## 0.1.8 (2026-12-23)
 
 ### 🩹 Fixes
