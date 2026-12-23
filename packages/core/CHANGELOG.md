@@ -1,3 +1,9 @@
+## 0.1.5 (2026-12-23)
+
+### 🚀 Features
+
+- SSR no adaptador React e slot de ícone no estado vazio ([ce87829](https://github.com/welllucky/Luck-Design-System/commit/ce87829))
+
 ## 0.1.4 (2026-12-22)
 
 ### 🩹 Fixes
