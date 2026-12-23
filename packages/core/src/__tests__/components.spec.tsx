@@ -13,6 +13,7 @@ import { LuckMenuItem } from "../components/luck-menu-item/luck-menu-item";
 import { LuckMessage } from "../components/luck-message/luck-message";
 import { LuckMeter } from "../components/luck-meter/luck-meter";
 import { LuckNavRail } from "../components/luck-nav-rail/luck-nav-rail";
+import { LuckSegmented } from "../components/luck-segmented/luck-segmented";
 import { LuckSelect } from "../components/luck-select/luck-select";
 import { LuckSeparator } from "../components/luck-separator/luck-separator";
 import { LuckSkeleton } from "../components/luck-skeleton/luck-skeleton";
@@ -187,6 +188,73 @@ describe("luck-tabs", () => {
     expect(page.root!.value).toBe("b");
     expect(spy.mock.calls[0][0].detail).toEqual({ value: "b" });
     expect(page.root!.querySelector('luck-tab[value="b"]')!.hasAttribute("active")).toBe(true);
+  });
+});
+
+describe("luck-segmented", () => {
+  const options =
+    '[{"value":"1","label":"1 salto"},{"value":"2","label":"2 saltos"},{"value":"3","label":"3 saltos","disabled":true}]';
+  const items = (root: HTMLElement) => Array.from(root.shadowRoot!.querySelectorAll<HTMLElement>(".item"));
+
+  it("é um grupo de escolha com uma opção marcada e uma só parada de Tab", async () => {
+    const page = await newSpecPage({
+      components: [LuckSegmented],
+      html: `<luck-segmented label="Alcance" value="2" options='${options}'></luck-segmented>`,
+    });
+    const track = page.root!.shadowRoot!.querySelector('[role="radiogroup"]')!;
+    expect(track.getAttribute("aria-label")).toBe("Alcance");
+    expect(items(page.root!).map((i) => i.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
+    expect(items(page.root!).map((i) => i.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]);
+    expect(items(page.root!)[2].hasAttribute("disabled")).toBe(true);
+  });
+
+  it("clique muda o valor refletido e emite luckChange uma vez", async () => {
+    const page = await newSpecPage({
+      components: [LuckSegmented],
+      html: `<luck-segmented label="Alcance" value="2" options='${options}'></luck-segmented>`,
+    });
+    const spy = jest.fn();
+    page.root!.addEventListener("luckChange", spy);
+    items(page.root!)[0].click();
+    await page.waitForChanges();
+    items(page.root!)[0].click();
+    await page.waitForChanges();
+    expect(page.root!.getAttribute("value")).toBe("1");
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0][0].detail).toEqual({ value: "1" });
+  });
+
+  it("com href em todas as opções vira navegação de links", async () => {
+    const page = await newSpecPage({
+      components: [LuckSegmented],
+      html: `<luck-segmented label="Modo" value="lista" options='[{"value":"grafo","label":"Grafo","href":"/grafo"},{"value":"lista","label":"Lista","href":"/grafo?modo=lista"}]'></luck-segmented>`,
+    });
+    expect(page.root!.shadowRoot!.querySelector("nav")!.getAttribute("aria-label")).toBe("Modo");
+    expect(items(page.root!).map((i) => i.getAttribute("href"))).toEqual(["/grafo", "/grafo?modo=lista"]);
+    expect(items(page.root!).map((i) => i.getAttribute("aria-current"))).toEqual([null, "true"]);
+  });
+
+  it("link desligado não navega nem emite, e é anunciado como desligado", async () => {
+    const page = await newSpecPage({
+      components: [LuckSegmented],
+      html: `<luck-segmented label="Modo" options='[{"value":"a","label":"A","href":"/a"},{"value":"b","label":"B","href":"/b","disabled":true}]'></luck-segmented>`,
+    });
+    const spy = jest.fn();
+    page.root!.addEventListener("luckNavigate", spy);
+    const off = items(page.root!)[1];
+    off.click();
+    expect(off.hasAttribute("href")).toBe(false);
+    expect(off.getAttribute("role")).toBe("link");
+    expect(off.getAttribute("aria-disabled")).toBe("true");
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("endereço perigoso não vira link", async () => {
+    const page = await newSpecPage({
+      components: [LuckSegmented],
+      html: `<luck-segmented label="Modo" options='[{"value":"a","label":"A","href":"javascript:alert(1)"}]'></luck-segmented>`,
+    });
+    expect(page.root!.shadowRoot!.querySelector("a")).toBeNull();
   });
 });
 

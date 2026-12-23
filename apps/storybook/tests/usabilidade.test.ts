@@ -34,6 +34,11 @@ const RAIL = `
   ]'></luck-nav-rail>
 `;
 
+const SEGMENTED = `
+  <luck-segmented label="Alcance" value="1" options='[{"value":"1","label":"1 salto"},{"value":"2","label":"2 saltos"}]'></luck-segmented>
+  <luck-segmented label="Modo" value="g" options='[{"value":"g","label":"Grafo","href":"#g"},{"value":"l","label":"Lista","href":"#l"}]'></luck-segmented>
+`;
+
 const STAT = `<luck-stat heading="Projetos" icon="palette" value="24" unit="publicados" caption="3 em rascunho" href="#projetos"></luck-stat>`;
 
 grupo("teclado", () => {
@@ -109,6 +114,20 @@ grupo("teclado", () => {
     await userEvent.tab();
     expect(activeHost()).toBe(root.querySelector('luck-tab[value="c"]'));
   });
+  it("segmentado: Tab entra na opção ligada, setas escolhem; em links, Tab passa por cada um", async () => {
+    const root = await mount(SEGMENTED);
+    const segmented = root.querySelector<HTMLLuckSegmentedElement>("luck-segmented")!;
+    await userEvent.tab();
+    expect(deepActive()?.textContent).toBe("1 salto");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => segmented.value).toBe("2");
+    expect(deepActive()?.textContent).toBe("2 saltos");
+    await userEvent.tab();
+    expect(deepActive()?.textContent).toBe("Grafo");
+    await userEvent.tab();
+    expect(deepActive()?.textContent).toBe("Lista");
+  });
+
   it("estado vazio: só a ação entra no Tab; skeleton e número animado ficam fora do fluxo", async () => {
     const root = await mount(`
       <luck-skeleton width="120px"></luck-skeleton>
@@ -156,6 +175,15 @@ grupo("teclado", () => {
     await expect.poll(() => dialog.open).toBe(false);
     await expect.poll(() => activeHost()).toBe(root.querySelector("#g"));
   });
+  it("segmentado em links: Tab pula a opção desligada", async () => {
+    await mount(`
+      <luck-segmented label="Modo" options='[{"value":"a","label":"A","href":"#a"},{"value":"b","label":"B","href":"#b","disabled":true},{"value":"c","label":"C","href":"#c"}]'></luck-segmented>`);
+    await userEvent.tab();
+    expect(deepActive()?.textContent).toBe("A");
+    await userEvent.tab();
+    expect(deepActive()?.textContent).toBe("C");
+  });
+
   it("select compacto, menu para cima e gaveta esquerda: teclado, foco, alvo e axe", async () => {
     for (const theme of ["dark", "light"] as const) {
       const root = await mount(
@@ -245,11 +273,11 @@ grupo("foco", () => {
     expect(semIndicador, semIndicador.join("\n")).toEqual([]);
   });
 
-  it("links do nav rail e do stat mostram anel de foco", async () => {
+  it("links do nav rail e do stat e opções do segmentado mostram anel de foco", async () => {
     await commands.emulateReducedMotion(true);
-    await mount(`${RAIL}${STAT}`);
+    await mount(`${RAIL}${STAT}${SEGMENTED}`);
     const semIndicador: string[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 7; i++) {
       await userEvent.tab();
       const el = deepActive() as HTMLElement;
       const s = getComputedStyle(el);
@@ -307,6 +335,7 @@ grupo("alvos de toque", () => {
       <luck-skill-list items='[{"title":"Front-end"}]'></luck-skill-list>
       ${RAIL}
       ${STAT}
+      ${SEGMENTED}
     `);
     await wait(20);
     const targets: [string, Element][] = [
@@ -324,6 +353,11 @@ grupo("alvos de toque", () => {
         (a) => [`luck-nav-rail[${a.textContent}]`, a] as [string, Element],
       ),
       ["luck-stat", part(root.querySelector("luck-stat")!, "a.card")],
+      ...Array.from(root.querySelectorAll("luck-segmented")).flatMap((h) =>
+        Array.from(h.shadowRoot!.querySelectorAll(".item")).map(
+          (item) => [`luck-segmented[${item.textContent}]`, item] as [string, Element],
+        ),
+      ),
     ];
     const pequenos = targets
       .map(([name, el]) => [name, el.getBoundingClientRect()] as const)
@@ -412,6 +446,7 @@ grupo("contraste e semântica (axe)", () => {
     <luck-logo variant="signature" size="40"></luck-logo>
     ${RAIL}
     ${STAT}
+    ${SEGMENTED}
     <luck-stat heading="Relatórios" icon="send" value="Em breve" caption="exportação em PDF" pending></luck-stat>
     <luck-meter label="Projetos com evidência" value="7" max="9" value-text="7 / 9"></luck-meter>
     <luck-meter label="Empresas" tone="company" value="11" max="13"></luck-meter>

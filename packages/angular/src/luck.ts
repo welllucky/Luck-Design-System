@@ -22,6 +22,7 @@ export const LUCK_COMPONENTS = [
   C.LuckProjectCard,
   C.LuckRadio,
   C.LuckRadioGroup,
+  C.LuckSegmented,
   C.LuckSelect,
   C.LuckSkillList,
   C.LuckSocialLinks,

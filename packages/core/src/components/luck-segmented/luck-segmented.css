@@ -1,0 +1,90 @@
+@import "../../styles/shared.css";
+
+:host {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+:host([full-width]) {
+  display: flex;
+}
+
+/* O mesmo poço das abas: quem já conhece um, reconhece o outro. */
+.track {
+  display: inline-flex;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  background: var(--well);
+  box-shadow: var(--shadow-well);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:host([full-width]) .track {
+  flex: 1;
+}
+
+:host([full-width]) .item {
+  flex: 1;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--d-base),
+    background-color var(--d-base);
+}
+
+.item:hover,
+.item.is-on {
+  color: var(--fg);
+}
+
+.item.is-on {
+  background: var(--surface-3);
+  box-shadow: var(--shadow-key-sm);
+}
+
+/* O anel fica por dentro: o trilho rola e cortaria o de fora. */
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+.item:disabled,
+.item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: 44px;
+  }
+}
+
+/* Sem fundo nas cores forçadas, a borda diz qual está ligado. */
+@media (forced-colors: active) {
+  .item.is-on {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

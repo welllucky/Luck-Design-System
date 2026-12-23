@@ -40,6 +40,7 @@
  - [luck-nav-rail](../luck-nav-rail)
  - [luck-navbar](../luck-navbar)
  - [luck-project-card](../luck-project-card)
+ - [luck-segmented](../luck-segmented)
  - [luck-select](../luck-select)
  - [luck-skill-list](../luck-skill-list)
  - [luck-stat](../luck-stat)
@@ -58,6 +59,7 @@ graph TD;
   luck-nav-rail --> luck-icon
   luck-navbar --> luck-icon
   luck-project-card --> luck-icon
+  luck-segmented --> luck-icon
   luck-select --> luck-icon
   luck-skill-list --> luck-icon
   luck-stat --> luck-icon
