@@ -283,6 +283,23 @@ export const EmptyState: Story = {
   },
 };
 
+export const EmptyStateComIconeProprio: Story = {
+  parameters: {
+    docs: { description: { story: "Um SVG no slot `icon`, para ícones que não estão no registro." } },
+  },
+  render: () => html`
+    <luck-empty-state heading="Sem contas a vencer">
+      <svg slot="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle>
+      </svg>
+    </luck-empty-state>
+  `,
+  play: async ({ canvasElement }) => {
+    const [vazio] = await readyAll<HTMLLuckEmptyStateElement>(canvasElement, "luck-empty-state");
+    await expect(part(vazio, 'slot[name="icon"]')).toBeInTheDocument();
+  },
+};
+
 export const AnimatedNumber: Story = {
   parameters: {
     docs: {

@@ -13,13 +13,14 @@
     "dev": "pnpm --filter @welllucky/luck-core dev",
     "storybook": "pnpm build && pnpm --filter @welllucky/luck-storybook dev",
     "build:storybook": "pnpm build && pnpm --filter @welllucky/luck-storybook build",
-    "test": "pnpm build:core && pnpm test:unit && pnpm test:storybook",
+    "test": "pnpm build:core && pnpm test:unit && pnpm test:ssr && pnpm test:storybook",
     "test:unit": "pnpm --filter @welllucky/luck-core test",
     "test:storybook": "pnpm --filter @welllucky/luck-storybook test",
     "lint": "biome check .",
     "format": "biome format --write .",
     "release": "nx release",
-    "release:dry": "nx release --dry-run"
+    "release:dry": "nx release --dry-run",
+    "test:ssr": "pnpm --filter @welllucky/luck-react build && pnpm --filter @welllucky/luck-react test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
