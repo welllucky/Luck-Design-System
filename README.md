@@ -11,7 +11,7 @@ A linguagem é a releitura **V4 · Tátil**: botões são teclas que afundam, ca
 | [`@welllucky/luck-tokens`](packages/tokens) | Fonte única dos tokens (`src/index.ts`) → CSS (`tokens.css`, `css/*.css`), JS/TS e `tokens.json` |
 | [`@welllucky/luck-styles`](packages/styles) | `global.css`: fontes auto-hospedadas (Manrope, JetBrains Mono) + tokens + base do documento e utilitários `luck-*` |
 | [`@welllucky/luck-core`](packages/core) | 35 Web Components `<luck-*>` com Shadow DOM, formulários nativos (ElementInternals), SSR (`/hydrate`) e `custom-elements.json` |
-| [`@welllucky/luck-react`](packages/react) | Componentes React gerados (`<LuckButton onLuckChange>`) |
+| [`@welllucky/luck-react`](packages/react) | Componentes React gerados (`<LuckButton onLuckChange>`), com SSR: no servidor (condição `node`) saem em Declarative Shadow DOM |
 | [`@welllucky/luck-angular`](packages/angular) | Componentes standalone + adaptadores `ngModel` / Reactive Forms |
 | [`@welllucky/luck-vue`](packages/vue) | Componentes Vue 3 com `v-model` |
 | [`apps/storybook`](apps/storybook) | Documentação: fundamentos, componentes e uso nos frameworks |

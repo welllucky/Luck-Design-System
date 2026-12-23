@@ -39,7 +39,12 @@ export const config: Config = {
     { type: "docs-custom-elements-manifest", file: "custom-elements.json" },
     { type: "docs-json", file: "dist/docs.json" },
     { type: "docs-readme", footer: "" },
-    reactOutputTarget({ outDir: "../react/src/generated", esModules: true }),
+    reactOutputTarget({
+      outDir: "../react/src/generated",
+      esModules: true,
+      hydrateModule: "@welllucky/luck-core/hydrate",
+      clientModule: "@welllucky/luck-react/client",
+    }),
     angularOutputTarget({
       componentCorePackage: "@welllucky/luck-core",
       directivesProxyFile: "../angular/src/generated/components.ts",

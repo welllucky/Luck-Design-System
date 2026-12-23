@@ -21,10 +21,11 @@ Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em 
 
 ## Slots
 
-| Slot       | Description                          |
-| ---------- | ------------------------------------ |
-|            | Texto de apoio adicional (opcional). |
-| `"action"` | Botões ou links da ação principal.   |
+| Slot       | Description                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------- |
+|            | Texto de apoio adicional (opcional).                                                         |
+| `"action"` | Botões ou links da ação principal.                                                           |
+| `"icon"`   | Ícone próprio (SVG), quando ele não está no registro do Luck. A prop `icon` tem precedência. |
 
 
 ## Shadow Parts

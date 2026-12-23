@@ -1,9 +1,10 @@
-import { Component, Host, h, Prop } from "@stencil/core";
+import { Component, Element, Host, h, Prop } from "@stencil/core";
 
 /**
  * Estado vazio: explica por que não há conteúdo e oferece o próximo passo, em vez de uma tela em branco.
  *
  * @slot - Texto de apoio adicional (opcional).
+ * @slot icon - Ícone próprio (SVG), quando ele não está no registro do Luck. A prop `icon` tem precedência.
  * @slot action - Botões ou links da ação principal.
  * @part box - A caixa tracejada.
  */
@@ -13,6 +14,8 @@ import { Component, Host, h, Prop } from "@stencil/core";
   shadow: true,
 })
 export class LuckEmptyState {
+  @Element() el!: HTMLElement;
+
   /** Título curto: o que está vazio. */
   @Prop() heading!: string;
   /** Explicação de uma ou duas linhas. */
@@ -27,9 +30,9 @@ export class LuckEmptyState {
     return (
       <Host>
         <div class="box" part="box">
-          {this.icon && (
+          {(this.icon || Array.from(this.el.children).some((c) => c.getAttribute("slot") === "icon")) && (
             <span class="icon" aria-hidden="true">
-              <luck-icon name={this.icon} size={20} />
+              {this.icon ? <luck-icon name={this.icon} size={20} /> : <slot name="icon" />}
             </span>
           )}
           <Heading class="heading">{this.heading}</Heading>

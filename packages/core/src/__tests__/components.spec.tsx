@@ -365,6 +365,16 @@ describe("luck-empty-state", () => {
     expect(root.querySelector(".description")).toBeNull();
   });
 
+  it("aceita um ícone próprio no slot icon", async () => {
+    const page = await newSpecPage({
+      components: [LuckEmptyState],
+      html: `<luck-empty-state heading="Vazio"><svg slot="icon"></svg></luck-empty-state>`,
+    });
+    const root = page.root!.shadowRoot!;
+    expect(root.querySelector('.icon slot[name="icon"]')).not.toBeNull();
+    expect(root.querySelector("luck-icon")).toBeNull();
+  });
+
   it("renderiza o título como cabeçalho no nível pedido", async () => {
     const page = await newSpecPage({
       components: [LuckEmptyState],
