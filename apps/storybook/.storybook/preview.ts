@@ -1,4 +1,5 @@
 import "@welllucky/luck-styles/global.css";
+import "@welllucky/luck-styles/components.css";
 import "./preview.css";
 import type { Decorator, Preview } from "@storybook/web-components-vite";
 import { setCustomElementsManifest } from "@storybook/web-components-vite";

@@ -43,5 +43,7 @@ const base = `${await readFile(new URL("../src/base.css", import.meta.url), "utf
 await writeFile(new URL("fonts.css", dist), `${HEADER}${fonts}\n`);
 await writeFile(new URL("base.css", dist), HEADER + base);
 await writeFile(new URL("scroll.css", dist), HEADER + scroll);
+const components = await readFile(new URL("../src/components.css", import.meta.url), "utf8");
+await writeFile(new URL("components.css", dist), HEADER + components);
 await writeFile(new URL("global.css", dist), `${HEADER}${fonts}\n\n${tokens}\n${base}`);
-console.log("@welllucky/luck-styles: global.css, base.css, fonts.css, scroll.css");
+console.log("@welllucky/luck-styles: global.css, base.css, fonts.css, scroll.css, components.css");

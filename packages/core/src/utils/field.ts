@@ -45,7 +45,7 @@ export function setFormValue(internals: ElementInternals | undefined, value: str
  */
 export function externalName(internals: ElementInternals | undefined, host: HTMLElement): string | undefined {
   const text = Array.from(internals?.labels ?? [])
-    .map((l) => l.textContent?.replace(/\s+/g, " ").trim())
+    .map((l) => ((l as HTMLElement).innerText ?? l.textContent)?.replace(/\s+/g, " ").trim())
     .filter(Boolean)
     .join(" ");
   return host.getAttribute("aria-label") || text || undefined;
