@@ -20,6 +20,8 @@ export class LuckMenu {
   @Prop({ mutable: true, reflect: true }) open = false;
   /** Lado em que o painel se alinha ao gatilho. */
   @Prop({ reflect: true }) align: "start" | "end" = "start";
+  /** Abre para baixo (padrão) ou para cima, quando o gatilho fica no rodapé da tela ou de uma barra lateral. */
+  @Prop({ reflect: true }) side: "bottom" | "top" = "bottom";
   /** Nome acessível do menu. */
   @Prop() label?: string;
 

@@ -156,6 +156,42 @@ grupo("teclado", () => {
     await expect.poll(() => dialog.open).toBe(false);
     await expect.poll(() => activeHost()).toBe(root.querySelector("#g"));
   });
+  it("select compacto, menu para cima e gaveta esquerda: teclado, foco, alvo e axe", async () => {
+    for (const theme of ["dark", "light"] as const) {
+      const root = await mount(
+        `
+        <label for="u-tipo">Tipo</label>
+        <luck-select id="u-tipo" options='["Entrada","Saída"]' value="Saída"></luck-select>
+        <luck-menu label="Conta" side="top">
+          <luck-button slot="trigger">Minha conta</luck-button>
+          <luck-menu-item value="a">Perfil</luck-menu-item>
+        </luck-menu>
+        <luck-button id="esq">Menu</luck-button>
+        <luck-dialog heading="Navegação" placement="start"><a href="#a">Início</a></luck-dialog>`,
+        theme,
+      );
+      await commands.emulateReducedMotion(true);
+      const select = root.querySelector<HTMLLuckSelectElement>("luck-select")!;
+      const dialog = root.querySelector<HTMLLuckDialogElement>("luck-dialog")!;
+      root.querySelector("#esq")!.addEventListener("click", () => dialog.show());
+      await userEvent.tab();
+      expect(activeHost()).toBe(select);
+      expect(getComputedStyle(part(select, "select")).outlineStyle).toBe("solid");
+      expect(part(select, "select").getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowDown}");
+      const menu = root.querySelector<HTMLLuckMenuElement>("luck-menu")!;
+      await expect.poll(() => menu.open).toBe(true);
+      expect(await axeViolations(root)).toEqual([]);
+      await userEvent.keyboard("{Escape}");
+      await userEvent.tab();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => part<HTMLDialogElement>(dialog, "dialog").open).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => dialog.open).toBe(false);
+      await expect.poll(() => activeHost()).toBe(root.querySelector("#esq"));
+    }
+  });
   it("nav rail: Tab passa pelas seções na ordem e Enter emite luckNavigate", async () => {
     const root = await mount(`${RAIL}${STAT}`);
     const rail = root.querySelector<HTMLLuckNavRailElement>("luck-nav-rail")!;

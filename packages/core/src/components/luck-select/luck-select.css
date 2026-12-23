@@ -26,6 +26,48 @@ option {
   color: var(--accent-text);
 }
 
+/* Compacto: o rótulo é da página. Mesmas medidas de `.luck-input`. */
+.is-bare .control {
+  height: 40px;
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+.is-bare.has-icon .control {
+  padding-left: 40px;
+}
+
+.is-bare .control:focus {
+  box-shadow: none;
+}
+
+.is-bare .control:focus-visible {
+  outline: 2px solid var(--interactive);
+  outline-offset: 0;
+}
+
+.is-bare.is-error .control {
+  border-color: var(--danger);
+  box-shadow: none;
+}
+
+.is-bare .chevron,
+.is-bare .icon {
+  top: 12px;
+}
+
+.is-bare .chevron {
+  right: 12px;
+}
+
+@media (min-width: 768px) {
+  .is-bare .control {
+    font-size: var(--text-sm);
+  }
+}
+
 slot {
   display: none;
 }

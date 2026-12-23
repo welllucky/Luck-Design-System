@@ -5,7 +5,7 @@ import { cx } from "../../utils/utils";
  * Diálogo modal sobre `<dialog>` nativo (foco preso, Esc, camada superior). Fecha por Esc, clique
  * no fundo ou no botão ×; em todos os casos emite `luckClose` e define `open = false`.
  *
- * Com `placement="end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
+ * Com `placement="start"`, `"end"` ou `"bottom"` vira uma gaveta (sheet) presa à borda, para formulários e painéis
  * secundários; `bottom` é a escolha natural no celular.
  *
  * @slot - Corpo do diálogo.
@@ -26,8 +26,8 @@ export class LuckDialog {
   @Prop() heading?: string;
   /** Texto de apoio abaixo do título. */
   @Prop() description?: string;
-  /** `center` é o diálogo clássico; `end` é uma gaveta lateral; `bottom` é uma gaveta inferior. */
-  @Prop({ reflect: true }) placement: "center" | "end" | "bottom" = "center";
+  /** `center` é o diálogo clássico; `start` e `end` são gavetas laterais (esquerda e direita); `bottom` é uma gaveta inferior. */
+  @Prop({ reflect: true }) placement: "center" | "start" | "end" | "bottom" = "center";
   /** Largura máxima do painel em px (no `bottom`, a largura é a da tela). */
   @Prop() width = 480;
   /** Nome acessível do botão de fechar. */
