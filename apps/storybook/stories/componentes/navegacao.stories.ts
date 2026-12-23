@@ -105,6 +105,107 @@ export const Tabs: Story = {
   },
 };
 
+const alcance = JSON.stringify([
+  { value: "1", label: "1 salto" },
+  { value: "2", label: "2 saltos" },
+  { value: "3", label: "3 saltos", disabled: true },
+]);
+
+export const Segmented: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Escolha única entre poucas opções curtas, sempre à vista. Para trocar painéis, use `luck-tabs`; em formulário, `luck-radio-group`.",
+      },
+    },
+  },
+  render: () => html`<luck-segmented label="Alcance" value="2" options=${alcance}></luck-segmented>`,
+  play: async ({ canvasElement, step }) => {
+    const segmented = await ready<HTMLLuckSegmentedElement>(canvasElement, "luck-segmented");
+    const items = () => parts<HTMLButtonElement>(segmented, "[role=radio]");
+    const events = listen<{ value: string }>(segmented, "luckChange");
+
+    await step("só a opção ligada recebe Tab", async () => {
+      await expect(items()[1]).toHaveAttribute("aria-checked", "true");
+      await expect(items()[1]).toHaveAttribute("tabindex", "0");
+      await expect(items()[0]).toHaveAttribute("tabindex", "-1");
+    });
+    await step("clique troca a opção e emite luckChange", async () => {
+      await userEvent.click(items()[0]);
+      await waitFor(() => expect(items()[0]).toHaveAttribute("aria-checked", "true"));
+      await expect(events.at(-1)?.detail.value).toBe("1");
+    });
+    await step("setas dão a volta e pulam a opção desligada", async () => {
+      items()[0].focus();
+      press(items()[0], "ArrowRight");
+      await waitFor(() => expect(segmented.value).toBe("2"));
+      await expect(deepActive()).toBe(items()[1]);
+      press(items()[1], "ArrowRight");
+      await waitFor(() => expect(segmented.value).toBe("1"));
+      press(items()[0], "End");
+      await waitFor(() => expect(segmented.value).toBe("2"));
+      press(items()[1], "Home");
+      await waitFor(() => expect(segmented.value).toBe("1"));
+      press(items()[0], "ArrowLeft");
+      await waitFor(() => expect(segmented.value).toBe("2"));
+    });
+  },
+};
+
+export const SegmentedLinks: Story = {
+  name: "Segmented · links com ícone",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `href` em todas as opções vira navegação: o estado mora na URL. Em SPA, chame `preventDefault()` em `luckNavigate`.",
+      },
+    },
+  },
+  render: () => html`
+    <luck-segmented
+      label="Modo"
+      value="grafo"
+      options=${JSON.stringify([
+        { value: "grafo", label: "Grafo", icon: "palette", href: "#grafo" },
+        { value: "lista", label: "Lista", icon: "menu", href: "#lista" },
+        { value: "mapa", label: "Mapa", href: "#mapa", disabled: true },
+      ])}
+    ></luck-segmented>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const segmented = await ready<HTMLLuckSegmentedElement>(canvasElement, "luck-segmented");
+    const links = parts<HTMLAnchorElement>(segmented, "a.item");
+    await step("link ligado marca aria-current", async () => {
+      await expect(links[0]).toHaveAttribute("aria-current", "true");
+      await expect(links[1]).not.toHaveAttribute("aria-current");
+    });
+    await step("opção desligada não é um link navegável", async () => {
+      await expect(links[2]).not.toHaveAttribute("href");
+      await expect(links[2]).toHaveAttribute("aria-disabled", "true");
+    });
+    await step("clique emite luckNavigate cancelável (SPA)", async () => {
+      const events = listen<{ value: string; href: string }>(segmented, "luckNavigate");
+      segmented.addEventListener("luckNavigate", (e) => e.preventDefault(), { once: true });
+      const before = location.hash;
+      await userEvent.click(links[1]);
+      await expect(events.at(-1)?.detail).toEqual({ value: "lista", href: "#lista" });
+      await expect(location.hash).toBe(before);
+    });
+  },
+};
+
+export const SegmentedLarguraTotal: Story = {
+  name: "Segmented · largura total",
+  render: () => html`<luck-segmented full-width label="Alcance" value="1" options=${alcance}></luck-segmented>`,
+  play: async ({ canvasElement }) => {
+    const segmented = await ready<HTMLLuckSegmentedElement>(canvasElement, "luck-segmented");
+    const widths = parts(segmented, ".item").map((item) => item.getBoundingClientRect().width);
+    await expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+  },
+};
+
 export const TabsLarguraTotal: Story = {
   name: "Tabs · largura total",
   render: () => html`

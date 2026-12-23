@@ -9,6 +9,7 @@ import { Validator } from "./utils/field";
 import { NavRailItem } from "./components/luck-nav-rail/luck-nav-rail";
 import { NavLink } from "./components/luck-navbar/luck-navbar";
 import { Theme } from "./utils/theme";
+import { SegmentedOption } from "./components/luck-segmented/luck-segmented";
 import { SelectOption } from "./components/luck-select/luck-select";
 import { SkillItem } from "./components/luck-skill-list/luck-skill-list";
 import { SocialLink } from "./components/luck-social-links/luck-social-links";
@@ -17,6 +18,7 @@ export { Validator } from "./utils/field";
 export { NavRailItem } from "./components/luck-nav-rail/luck-nav-rail";
 export { NavLink } from "./components/luck-navbar/luck-navbar";
 export { Theme } from "./utils/theme";
+export { SegmentedOption } from "./components/luck-segmented/luck-segmented";
 export { SelectOption } from "./components/luck-select/luck-select";
 export { SkillItem } from "./components/luck-skill-list/luck-skill-list";
 export { SocialLink } from "./components/luck-social-links/luck-social-links";
@@ -754,6 +756,32 @@ export namespace Components {
         "value": string;
     }
     /**
+     * Escolha única entre poucas opções curtas, sempre à vista: densidade, alcance, grafo ou lista.
+     * Para trocar painéis de conteúdo, use `luck-tabs`; para um campo de formulário, `luck-radio-group`.
+     * Quando todas as opções têm `href`, vira uma navegação de links com `aria-current`: o estado mora na
+     * URL e funciona ao abrir em outra aba. Sem `href`, é um grupo de escolha com setas, Home e End.
+     */
+    interface LuckSegmented {
+        /**
+          * Opções dividem a largura toda.
+          * @default false
+         */
+        "fullWidth": boolean;
+        /**
+          * Nome do grupo para leitores de tela.
+         */
+        "label": string;
+        /**
+          * Opções: array ou JSON de `{ value, label, icon?, href?, disabled? }`.
+          * @default []
+         */
+        "options": SegmentedOption[] | string;
+        /**
+          * Opção ligada. Sem valor, nenhuma está.
+         */
+        "value"?: string;
+    }
+    /**
      * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
      * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
      * `aria-label` da página.
@@ -1094,6 +1122,10 @@ export interface LuckRadioCustomEvent<T> extends CustomEvent<T> {
 export interface LuckRadioGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLLuckRadioGroupElement;
+}
+export interface LuckSegmentedCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLLuckSegmentedElement;
 }
 export interface LuckSelectCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -1466,6 +1498,30 @@ declare global {
         prototype: HTMLLuckRadioGroupElement;
         new (): HTMLLuckRadioGroupElement;
     };
+    interface HTMLLuckSegmentedElementEventMap {
+        "luckChange": { value: string };
+        "luckNavigate": { value: string; href: string };
+    }
+    /**
+     * Escolha única entre poucas opções curtas, sempre à vista: densidade, alcance, grafo ou lista.
+     * Para trocar painéis de conteúdo, use `luck-tabs`; para um campo de formulário, `luck-radio-group`.
+     * Quando todas as opções têm `href`, vira uma navegação de links com `aria-current`: o estado mora na
+     * URL e funciona ao abrir em outra aba. Sem `href`, é um grupo de escolha com setas, Home e End.
+     */
+    interface HTMLLuckSegmentedElement extends Components.LuckSegmented, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLLuckSegmentedElementEventMap>(type: K, listener: (this: HTMLLuckSegmentedElement, ev: LuckSegmentedCustomEvent<HTMLLuckSegmentedElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLLuckSegmentedElementEventMap>(type: K, listener: (this: HTMLLuckSegmentedElement, ev: LuckSegmentedCustomEvent<HTMLLuckSegmentedElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLLuckSegmentedElement: {
+        prototype: HTMLLuckSegmentedElement;
+        new (): HTMLLuckSegmentedElement;
+    };
     interface HTMLLuckSelectElementEventMap {
         "luckChange": { value: string };
         "luckFocus": void;
@@ -1707,6 +1763,7 @@ declare global {
         "luck-project-card": HTMLLuckProjectCardElement;
         "luck-radio": HTMLLuckRadioElement;
         "luck-radio-group": HTMLLuckRadioGroupElement;
+        "luck-segmented": HTMLLuckSegmentedElement;
         "luck-select": HTMLLuckSelectElement;
         "luck-separator": HTMLLuckSeparatorElement;
         "luck-skeleton": HTMLLuckSkeletonElement;
@@ -2510,6 +2567,40 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * Escolha única entre poucas opções curtas, sempre à vista: densidade, alcance, grafo ou lista.
+     * Para trocar painéis de conteúdo, use `luck-tabs`; para um campo de formulário, `luck-radio-group`.
+     * Quando todas as opções têm `href`, vira uma navegação de links com `aria-current`: o estado mora na
+     * URL e funciona ao abrir em outra aba. Sem `href`, é um grupo de escolha com setas, Home e End.
+     */
+    interface LuckSegmented {
+        /**
+          * Opções dividem a largura toda.
+          * @default false
+         */
+        "fullWidth"?: boolean;
+        /**
+          * Nome do grupo para leitores de tela.
+         */
+        "label": string;
+        /**
+          * A escolha mudou (modo sem links).
+         */
+        "onLuckChange"?: (event: LuckSegmentedCustomEvent<{ value: string }>) => void;
+        /**
+          * Clique num link; `preventDefault()` deixa a navegação com o roteador da aplicação.
+         */
+        "onLuckNavigate"?: (event: LuckSegmentedCustomEvent<{ value: string; href: string }>) => void;
+        /**
+          * Opções: array ou JSON de `{ value, label, icon?, href?, disabled? }`.
+          * @default []
+         */
+        "options"?: SegmentedOption[] | string;
+        /**
+          * Opção ligada. Sem valor, nenhuma está.
+         */
+        "value"?: string;
+    }
+    /**
      * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
      * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou
      * `aria-label` da página.
@@ -3025,6 +3116,12 @@ declare namespace LocalJSX {
         "required": boolean;
         "orientation": "vertical" | "horizontal";
     }
+    interface LuckSegmentedAttributes {
+        "label": string;
+        "options": SegmentedOption[] | string;
+        "value": string;
+        "fullWidth": boolean;
+    }
     interface LuckSelectAttributes {
         "label": string;
         "invalid": boolean;
@@ -3134,6 +3231,7 @@ declare namespace LocalJSX {
         "luck-project-card": Omit<LuckProjectCard, keyof LuckProjectCardAttributes> & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes]?: LuckProjectCard[K] } & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes as `attr:${K}`]?: LuckProjectCardAttributes[K] } & { [K in keyof LuckProjectCard & keyof LuckProjectCardAttributes as `prop:${K}`]?: LuckProjectCard[K] } & OneOf<"heading", LuckProjectCard["heading"], LuckProjectCardAttributes["heading"]>;
         "luck-radio": Omit<LuckRadio, keyof LuckRadioAttributes> & { [K in keyof LuckRadio & keyof LuckRadioAttributes]?: LuckRadio[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `attr:${K}`]?: LuckRadioAttributes[K] } & { [K in keyof LuckRadio & keyof LuckRadioAttributes as `prop:${K}`]?: LuckRadio[K] } & OneOf<"value", LuckRadio["value"], LuckRadioAttributes["value"]>;
         "luck-radio-group": Omit<LuckRadioGroup, keyof LuckRadioGroupAttributes> & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes]?: LuckRadioGroup[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `attr:${K}`]?: LuckRadioGroupAttributes[K] } & { [K in keyof LuckRadioGroup & keyof LuckRadioGroupAttributes as `prop:${K}`]?: LuckRadioGroup[K] };
+        "luck-segmented": Omit<LuckSegmented, keyof LuckSegmentedAttributes> & { [K in keyof LuckSegmented & keyof LuckSegmentedAttributes]?: LuckSegmented[K] } & { [K in keyof LuckSegmented & keyof LuckSegmentedAttributes as `attr:${K}`]?: LuckSegmentedAttributes[K] } & { [K in keyof LuckSegmented & keyof LuckSegmentedAttributes as `prop:${K}`]?: LuckSegmented[K] } & OneOf<"label", LuckSegmented["label"], LuckSegmentedAttributes["label"]>;
         "luck-select": Omit<LuckSelect, keyof LuckSelectAttributes> & { [K in keyof LuckSelect & keyof LuckSelectAttributes]?: LuckSelect[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `attr:${K}`]?: LuckSelectAttributes[K] } & { [K in keyof LuckSelect & keyof LuckSelectAttributes as `prop:${K}`]?: LuckSelect[K] };
         "luck-separator": Omit<LuckSeparator, keyof LuckSeparatorAttributes> & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes]?: LuckSeparator[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `attr:${K}`]?: LuckSeparatorAttributes[K] } & { [K in keyof LuckSeparator & keyof LuckSeparatorAttributes as `prop:${K}`]?: LuckSeparator[K] };
         "luck-skeleton": Omit<LuckSkeleton, keyof LuckSkeletonAttributes> & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes]?: LuckSkeleton[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `attr:${K}`]?: LuckSkeletonAttributes[K] } & { [K in keyof LuckSkeleton & keyof LuckSkeletonAttributes as `prop:${K}`]?: LuckSkeleton[K] };
@@ -3264,6 +3362,13 @@ declare module "@stencil/core" {
              * Grupo de `luck-radio`. Controla a seleção, as setas do teclado e o valor no formulário.
              */
             "luck-radio-group": LocalJSX.IntrinsicElements["luck-radio-group"] & JSXBase.HTMLAttributes<HTMLLuckRadioGroupElement>;
+            /**
+             * Escolha única entre poucas opções curtas, sempre à vista: densidade, alcance, grafo ou lista.
+             * Para trocar painéis de conteúdo, use `luck-tabs`; para um campo de formulário, `luck-radio-group`.
+             * Quando todas as opções têm `href`, vira uma navegação de links com `aria-current`: o estado mora na
+             * URL e funciona ao abrir em outra aba. Sem `href`, é um grupo de escolha com setas, Home e End.
+             */
+            "luck-segmented": LocalJSX.IntrinsicElements["luck-segmented"] & JSXBase.HTMLAttributes<HTMLLuckSegmentedElement>;
             /**
              * Seleção nativa no poço rebaixado, com rótulo fixo e chevron que gira no foco.
              * Sem `label`, vira um campo compacto (mesma altura de `.luck-input`) nomeado pelo `<label for>` ou

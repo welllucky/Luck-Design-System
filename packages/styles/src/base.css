@@ -99,6 +99,14 @@ a:hover {
   margin: 0;
 }
 
+/* Legenda curta: nome sob um ícone, dica de campo, rótulo num gráfico. */
+.luck-caption {
+  font-size: var(--text-caption);
+  line-height: var(--leading-snug);
+  color: var(--fg-muted);
+  margin: 0;
+}
+
 .luck-eyebrow {
   font-family: var(--font-mono);
   font-size: var(--text-caption);
