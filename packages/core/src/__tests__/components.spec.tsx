@@ -20,7 +20,7 @@ import { LuckStat } from "../components/luck-stat/luck-stat";
 import { LuckTab } from "../components/luck-tab/luck-tab";
 import { LuckTabs } from "../components/luck-tabs/luck-tabs";
 import { toKebab } from "../icons/registry";
-import { check } from "../utils/field";
+import { check, externalName } from "../utils/field";
 import { parseList, safeHref } from "../utils/utils";
 
 describe("utils", () => {
@@ -148,6 +148,12 @@ describe("luck-checkbox", () => {
 });
 
 describe("rótulo externo", () => {
+  it("usa o texto visível dos labels, com os espaços normalizados", () => {
+    const host = { getAttribute: () => null } as unknown as HTMLElement;
+    const labels = [{ innerText: "E-mail\nUsa o e-mail da conta", textContent: "E-mailUsa o e-mail da conta" }];
+    expect(externalName({ labels } as unknown as ElementInternals, host)).toBe("E-mail Usa o e-mail da conta");
+  });
+
   it("usa o aria-label do host como nome do controle", async () => {
     const page = await newSpecPage({
       components: [LuckCheckbox],

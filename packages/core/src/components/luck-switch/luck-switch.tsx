@@ -77,7 +77,10 @@ export class LuckSwitch {
 
   /** Clique em um `<label>` da página chega ao host, não ao controle. */
   private onHostClick = (e: MouseEvent) => {
-    if (e.composedPath?.()[0] === this.el) this.control?.click();
+    if (e.composedPath?.()[0] !== this.el) return;
+    // Só o clique do controle segue adiante, para quem escuta acima não contar dois.
+    e.stopPropagation();
+    this.control?.click();
   };
 
   render() {
